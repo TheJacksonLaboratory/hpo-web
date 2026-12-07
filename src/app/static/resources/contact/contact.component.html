@@ -14,8 +14,8 @@
             <div class="contact-bio flex-1">
               <h3>{{contact.name}}</h3>
               <h4>{{contact.affiliation}}</h4>
-              <a [href]="'mailto:' + contact.email" target="_blank">
-                <mat-icon>email_outline</mat-icon>
+              <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name">
+                <i class="pi pi-envelope" aria-hidden="true"></i>
               </a>
             </div>
           </div>
@@ -33,8 +33,8 @@
             <div class="contact-bio flex-1">
               <h3>{{contact.name}}</h3>
               <h4>{{contact.affiliation}}</h4>
-              <a [href]="'mailto:' + contact.email" target="_blank">
-                <mat-icon>email_outline</mat-icon>
+              <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name">
+                <i class="pi pi-envelope" aria-hidden="true"></i>
               </a>
             </div>
           </div>

@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
 
-import { MatIconModule } from '@angular/material/icon';
-
 @Component({
     selector: 'app-contact',
-    imports: [MatIconModule],
+    imports: [],
     templateUrl: './contact.component.html',
     styleUrls: ['./contact.component.scss']
 })
