@@ -1,6 +1,7 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuItem } from 'primeng/api';
+import { ButtonDirective } from 'primeng/button';
 import { MenubarModule } from 'primeng/menubar';
 
 /** A top-level navbar link; `iconEnd` places the icon after the label. */
@@ -9,13 +10,13 @@ interface NavbarItem extends MenuItem {
 }
 
 /**
- * HPO top navigation bar: logo, the site's main links, and the Copied Terms button.
+ * HPO top navigation bar: logo, the site's main links, and the Feedback and Copied Terms buttons.
  *
  * Built on PrimeNG's menubar, which collapses the links into a hamburger menu below 960px.
  */
 @Component({
   selector: 'app-navbar',
-  imports: [MenubarModule, RouterLink],
+  imports: [ButtonDirective, MenubarModule, RouterLink],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css',
   encapsulation: ViewEncapsulation.None,

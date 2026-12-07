@@ -22,8 +22,14 @@
   </ng-template>
 
   <ng-template #end>
-    <button type="button" class="app-navbar__copied-terms" aria-label="Copied terms">
-      <i class="pi pi-clipboard" aria-hidden="true"></i>
-    </button>
+    <div class="flex items-center gap-2">
+      <a pButton routerLink="/feedback" [outlined]="true" size="small" aria-label="Give feedback">
+        <i class="pi pi-comment" aria-hidden="true"></i>
+        <span class="hidden sm:inline">Feedback</span>
+      </a>
+      <button type="button" class="app-navbar__copied-terms" aria-label="Copied terms">
+        <i class="pi pi-clipboard" aria-hidden="true"></i>
+      </button>
+    </div>
   </ng-template>
 </p-menubar>

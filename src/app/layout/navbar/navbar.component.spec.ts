@@ -47,6 +47,11 @@ describe('NavbarComponent', () => {
     expect(link?.getAttribute('rel')).toBe('noopener');
   });
 
+  it('links the Feedback button to /feedback', () => {
+    const link = render().querySelector('.p-menubar-end a[aria-label="Give feedback"]');
+    expect(link?.getAttribute('href')).toBe('/feedback');
+  });
+
   it('shows the Copied Terms button', () => {
     const button = render().querySelector('.p-menubar-end button');
     expect(button?.getAttribute('aria-label')).toBe('Copied terms');
