@@ -12,7 +12,7 @@ describe('ClinicalClipboardComponent', () => {
   let service: ClinicalClipboardService;
 
   beforeEach(() => {
-    localStorage.clear();
+    sessionStorage.clear();
     TestBed.configureTestingModule({ imports: [ClinicalClipboardComponent, NoopAnimationsModule] });
     service = TestBed.inject(ClinicalClipboardService);
     fixture = TestBed.createComponent(ClinicalClipboardComponent);

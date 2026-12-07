@@ -7,7 +7,7 @@ describe('IdBadgeComponent', () => {
   let fixture: ComponentFixture<IdBadgeComponent>;
 
   beforeEach(async () => {
-    localStorage.clear();
+    sessionStorage.clear();
     await TestBed.configureTestingModule({ imports: [IdBadgeComponent] }).compileComponents();
     fixture = TestBed.createComponent(IdBadgeComponent);
     fixture.componentInstance.id = 'HP:0001250';

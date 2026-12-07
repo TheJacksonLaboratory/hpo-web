@@ -1,6 +1,6 @@
 import { Injectable, Signal, computed, signal } from '@angular/core';
 
-/** localStorage key holding the serialized list. */
+/** sessionStorage key holding the serialized list. */
 const STORAGE_KEY = 'hpo.clinicalClipboard';
 
 /** A term the user has added to the Clinical Clipboard. */
@@ -25,7 +25,7 @@ function csvCell(value: string): string {
 
 /**
  * Holds the terms the user has copied while browsing and keeps them in
- * localStorage so the list survives reloads and new tabs.
+ * sessionStorage, so the list survives reloads but each tab has its own.
  *
  * Term ID badges add and remove entries through {@link toggle}; the navbar's
  * Clinical Clipboard panel reads {@link terms}, removes entries with
@@ -111,7 +111,7 @@ export class ClinicalClipboardService {
   }
 
   /**
-   * Replaces the list and writes it to localStorage. A failed write (storage
+   * Replaces the list and writes it to sessionStorage. A failed write (storage
    * full or blocked) leaves the in-memory list updated.
    *
    * @param terms The new list, oldest first.
@@ -119,7 +119,7 @@ export class ClinicalClipboardService {
   private commit(terms: ClipboardTerm[]): void {
     this.state.set(terms);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(terms));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(terms));
     } catch {
       // Storage unavailable; the list still works for this page load.
     }
@@ -133,7 +133,7 @@ export class ClinicalClipboardService {
    */
   private load(): ClipboardTerm[] {
     try {
-      const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+      const parsed: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]');
       if (!Array.isArray(parsed)) {
         return [];
       }

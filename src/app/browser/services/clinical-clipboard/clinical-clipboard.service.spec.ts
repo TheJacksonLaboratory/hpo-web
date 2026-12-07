@@ -10,14 +10,14 @@ describe('ClinicalClipboardService', () => {
   /** Builds the service after optionally seeding the stored list. */
   function create(stored?: unknown): ClinicalClipboardService {
     if (stored !== undefined) {
-      localStorage.setItem(STORAGE_KEY, typeof stored === 'string' ? stored : JSON.stringify(stored));
+      sessionStorage.setItem(STORAGE_KEY, typeof stored === 'string' ? stored : JSON.stringify(stored));
     }
     return TestBed.inject(ClinicalClipboardService);
   }
 
-  const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+  const stored = () => JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
 
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => sessionStorage.clear());
 
   it('starts empty', () => {
     const service = create();
