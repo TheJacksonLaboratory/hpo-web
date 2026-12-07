@@ -1,13 +1,10 @@
-<div class="container">
-  <div class="form-container">
-    <iframe
-      [src]="safeFormUrl"
-      width="100%"
-      height="800"
-      marginheight="0"
-      marginwidth="0"
-      style="border: none;">
-      Loading…
-    </iframe>
-  </div>
-</div>
+<app-content-page heading="Feedback">
+  <p class="m-0">Tell us what works, what doesn't, or report a problem with the site.</p>
+  <iframe
+    [src]="safeFormUrl"
+    title="HPO feedback form"
+    class="w-full h-[800px] rounded-lg border-0 shadow-[0_2px_8px_rgba(0,0,0,0.1)]"
+  >
+    Loading…
+  </iframe>
+</app-content-page>
