@@ -291,6 +291,30 @@ describe('EntityDataResolverService', () => {
       });
     });
 
+    it.each([400, 404])('errors with EntityNotFoundError when the annotation API returns HTTP %i', (status, done) => {
+      geneService.searchGeneInfo.mockReturnValue(of({ result: {} }));
+      annotationService.fromGene.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+
+      service.resolve(EntityType.GENE, 'NCBIGene:99999999').subscribe({
+        next: () => done.fail('expected the gene resolver to error'),
+        error: (error: unknown) => {
+          expect(error).toBeInstanceOf(EntityNotFoundError);
+          expect((error as EntityNotFoundError).id).toBe('NCBIGene:99999999');
+          done();
+        },
+      });
+    });
+
+    it('still resolves with networkError when the annotation API returns HTTP 500', (done) => {
+      geneService.searchGeneInfo.mockReturnValue(of({ result: { '1497': ENTREZ } }));
+      annotationService.fromGene.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+
+      resolveGene(done, (vm) => {
+        expect(vm.networkError).toBe(true);
+        expect(vm.gene.name).toBe('CTNS');
+      });
+    });
+
     it('resolves rather than erroring when an unknown uid returns no record', (done) => {
       geneService.searchGeneInfo.mockReturnValue(of({ result: {} }));
       annotationService.fromGene.mockReturnValue(of({ phenotypes: [], diseases: [] }));

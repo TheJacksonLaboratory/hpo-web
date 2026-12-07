@@ -118,8 +118,10 @@ export class EntityDataResolverService {
 
   /**
    * Resolves the Entrez record and the gene's annotations. Either call may
-   * fail on its own, surfacing as `entrezError` or `networkError`; neither
-   * errors the route.
+   * fail on its own, surfacing as `entrezError` or `networkError`, and the
+   * page still renders. The exception is the annotation API rejecting the id
+   * (any HTTP 4xx): the gene does not exist, so the route errors with
+   * {@link EntityNotFoundError} and the shell shows the not-found page.
    */
   private fetchGene(id: string): Observable<GenePageViewModel> {
     // Entrez keys records by bare uid; the route may carry either form.
@@ -130,7 +132,11 @@ export class EntityDataResolverService {
         map((response) => response.result[uid] ?? null),
         catchError(() => of(null)),
       ),
-      associations: this.annotationService.fromGene(id).pipe(catchError(() => of(null))),
+      associations: this.annotationService.fromGene(id).pipe(
+        catchError((error: unknown) =>
+          isMissingEntityError(error) ? throwError(() => new EntityNotFoundError(id)) : of(null),
+        ),
+      ),
     }).pipe(
       map(({ entrez, associations }) => ({
         kind: EntityType.GENE as const,
