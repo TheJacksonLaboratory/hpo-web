@@ -24,10 +24,6 @@ export class FooterComponent {
     { label: 'Cite', routerLink: '/citation' },
     { label: 'Disclaimer', routerLink: '/disclaimer' },
     { label: 'Contact', routerLink: '/contact' },
-    {
-      label: 'FAQ',
-      url: 'https://obophenotype.github.io/human-phenotype-ontology/clinicians/FAQs/',
-      target: '_blank',
-    }
+    { label: 'Feedback', routerLink: '/feedback' }
   ];
 }
