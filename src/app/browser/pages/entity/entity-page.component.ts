@@ -17,6 +17,7 @@ import { ReportEntryIssueButtonComponent } from '../../components/entity/report-
 import { SessionHistoryComponent } from '../../components/session/session-history.component';
 import { LanguageService } from '../../services/language/language.service';
 import { SessionHistoryService } from '../../services/session-history/session-history.service';
+import { EntityErrorState, isMissingEntityError } from '../../../error/not-found-state';
 
 /**
  * The single routed component behind the phenotype, gene, and disease detail
@@ -90,8 +91,8 @@ export class EntityPageComponent implements OnInit {
   /**
    * Resolves the entity on entry and on every subsequent id change, so
    * navigating between two terms re-fetches instead of leaving stale data on
-   * screen. Failures route to the error page - by this point the entity does
-   * not exist or has no resolver, so there is nothing partial worth rendering.
+   * screen. Failures render the error page without changing the URL, so the
+   * requested id stays in the address bar; there is nothing partial worth rendering.
    *
    * The active language is re-checked after each swap, because the entity just
    * navigated to may not have a translation for the language the previous one
@@ -99,6 +100,7 @@ export class EntityPageComponent implements OnInit {
    */
   ngOnInit(): void {
     this.entityType = this.route.snapshot.data['entityType'];
+    let requestedId = '';
 
     this.route.paramMap
       .pipe(
@@ -108,8 +110,9 @@ export class EntityPageComponent implements OnInit {
           this.viewModel = null;
           this.sections = [];
           const context = this.sessionHistory.captureContext();
+          requestedId = params.get('id') ?? '';
           return this.resolverService
-            .resolve(this.entityType, params.get('id'))
+            .resolve(this.entityType, requestedId)
             .pipe(map((viewModel) => ({ viewModel, context })));
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -125,11 +128,14 @@ export class EntityPageComponent implements OnInit {
           this.loading = false;
           this.onActiveLanguageChange(this.languageService.languageSubject.value);
         },
-        error: (error) => {
+        error: (error: unknown) => {
           this.loading = false;
-          this.router.navigate(['/error'], {
-            state: { description: error?.message ?? 'Could not find the requested page.' },
-          });
+          const state: EntityErrorState = {
+            entityType: this.entityType,
+            id: requestedId,
+            notFound: isMissingEntityError(error),
+          };
+          this.router.navigate(['/error'], { skipLocationChange: true, state });
         },
       });
   }

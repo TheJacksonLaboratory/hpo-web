@@ -7,6 +7,7 @@ import { AnnotationService } from '../../services/annotation/annotation.service'
 import { OntologyService } from '../../services/ontology/ontology.service';
 import { LanguageService } from '../../services/language/language.service';
 import { GeneService } from '../../services/gene/gene.service';
+import { EntityNotFoundError, isMissingEntityError } from '../../../error/not-found-state';
 import { EntityPageViewModel, GenePageViewModel, PublicationReference, TermPageViewModel } from './entity-page.types';
 
 
@@ -83,7 +84,7 @@ export class EntityDataResolverService {
     return this.ontologyService.term(id).pipe(
       switchMap((term) => {
         if (!term) {
-          return throwError(() => new Error(`Could not find requested ${id}.`));
+          return throwError(() => new EntityNotFoundError(id));
         }
 
         const normalizedTerm = this.normalizeTerm(term);
@@ -167,7 +168,9 @@ export class EntityDataResolverService {
         geneAssoc: associations.genes,
         networkError: false,
       })),
-      catchError(() => throwError(() => new Error(`Could not find requested ${id}.`))),
+      catchError((error: unknown) =>
+        throwError(() => (isMissingEntityError(error) ? new EntityNotFoundError(id) : error)),
+      ),
     );
   }
 

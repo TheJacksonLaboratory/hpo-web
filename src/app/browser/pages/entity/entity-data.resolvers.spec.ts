@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { EntityType, SimpleTerm, Term } from '../../models/models';
@@ -7,6 +8,7 @@ import { LanguageService } from '../../services/language/language.service';
 import { GeneService } from '../../services/gene/gene.service';
 import { EntityDataResolverService } from './entity-data.resolvers';
 import { DiseasePageViewModel, GenePageViewModel, TermPageViewModel } from './entity-page.types';
+import { EntityNotFoundError } from '../../../error/not-found-state';
 
 describe('EntityDataResolverService', () => {
   let service: EntityDataResolverService;
@@ -71,7 +73,8 @@ describe('EntityDataResolverService', () => {
 
     service.resolve(EntityType.PHENOTYPE, 'HP:9999999').subscribe({
       error: (err) => {
-        expect(err.message).toContain('Could not find requested HP:9999999');
+        expect(err).toBeInstanceOf(EntityNotFoundError);
+        expect(err.id).toBe('HP:9999999');
         done();
       },
     });
@@ -436,12 +439,25 @@ describe('EntityDataResolverService', () => {
       });
     });
 
-    it('errors the route when the annotation call fails', (done) => {
-      annotationService.fromDisease.mockReturnValue(throwError(() => new Error('network down')));
+    it('errors the route with EntityNotFoundError when the disease does not exist', (done) => {
+      annotationService.fromDisease.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
 
       service.resolve(EntityType.DISEASE, 'OMIM:254940').subscribe({
         error: (err) => {
-          expect(err.message).toContain('Could not find requested OMIM:254940');
+          expect(err).toBeInstanceOf(EntityNotFoundError);
+          expect(err.id).toBe('OMIM:254940');
+          done();
+        },
+      });
+    });
+
+    it('passes any other annotation failure through unchanged', (done) => {
+      const outage = new HttpErrorResponse({ status: 503 });
+      annotationService.fromDisease.mockReturnValue(throwError(() => outage));
+
+      service.resolve(EntityType.DISEASE, 'OMIM:254940').subscribe({
+        error: (err) => {
+          expect(err).toBe(outage);
           done();
         },
       });
