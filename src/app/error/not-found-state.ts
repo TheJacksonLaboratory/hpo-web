@@ -10,7 +10,7 @@ export interface EntityErrorState {
   entityType: EntityType;
   /** The id as requested in the URL. */
   id: string;
-  /** True when the entity does not exist or the id is malformed; false for server or network failures. */
+  /** True when the lookup was rejected with a client error (any HTTP 4xx, e.g. no such id or a malformed one); false for server or network failures. */
   notFound: boolean;
 }
 
@@ -28,11 +28,12 @@ export class EntityNotFoundError extends Error {
  * Tells whether a failed entity lookup means the entity is missing rather than unavailable.
  *
  * @param error The error the lookup failed with.
- * @returns True for {@link EntityNotFoundError} and for HTTP 400 (malformed id) or 404 (no such id).
+ * @returns True for {@link EntityNotFoundError} and for any HTTP 4xx (e.g. 400 malformed id, 404 no such id),
+ * since retrying a rejected request will not help. False for 5xx, network failures and other errors.
  */
 export function isMissingEntityError(error: unknown): boolean {
   return (
     error instanceof EntityNotFoundError ||
-    (error instanceof HttpErrorResponse && (error.status === 400 || error.status === 404))
+    (error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500)
   );
 }

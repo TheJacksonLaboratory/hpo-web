@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { EntityNotFoundError, isMissingEntityError } from './not-found-state';
 
 describe('isMissingEntityError', () => {
-  it.each([400, 404])('treats HTTP %i as a missing entity', (status) => {
+  it.each([400, 404, 410, 422])('treats HTTP %i as a missing entity', (status) => {
     expect(isMissingEntityError(new HttpErrorResponse({ status }))).toBe(true);
   });
 
