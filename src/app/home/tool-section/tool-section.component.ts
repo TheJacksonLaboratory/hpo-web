@@ -1,12 +1,17 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { Card } from 'primeng/card';
 
+/** Whether a tool can be opened yet, or is listed ahead of its release. */
+type ToolStatus = 'available' | 'coming-soon';
+
+/** One tool shown on the home page. */
 interface ToolCard {
   title: string;
   subtitle: string;
   description: string;
   image: string;
+  /** Whether the tool can be opened yet. A `coming-soon` tool shows a Coming soon label. */
+  status: ToolStatus;
   routerLink?: string;
   url?: string;
 }
@@ -14,7 +19,7 @@ interface ToolCard {
 @Component({
   selector: 'app-tool-section',
   standalone: true,
-  imports: [RouterLink, Card],
+  imports: [Card],
   templateUrl: './tool-section.component.html',
   styleUrl: './tool-section.component.scss',
 })
@@ -26,7 +31,7 @@ export class ToolSectionComponent {
       description:
         'Utilize a robust probabilistic framework to rank potential candidate diseases based on a patient\'s clinical profile. By inputting a list of Human Phenotype Ontology (HPO) terms, this algorithm leverages Bayesian networks to account for incomplete, imprecise, or noisy phenotypic data, providing a statistically sound, ranked list of differential diagnoses that best match the observed clinical features.',
       image: 'assets/highlight-images/phenomizer.png',
-      routerLink: '',
+      status: 'coming-soon',
     },
     {
       title: 'Phenopacket Similarity',
@@ -34,7 +39,7 @@ export class ToolSectionComponent {
       description:
         'Perform deep semantic comparisons of your patient\'s clinical profile against an extensive, standardized database of GA4GH Phenopackets. This tool calculates semantic similarity scores using structured HPO terms, allowing you to discover matching clinical cases, stratify patient cohorts, and identify novel genotype-phenotype correlations by matching against established patient archives.',
       image: 'assets/highlight-images/patientarchive.png',
-      routerLink: '',
+      status: 'coming-soon',
     },
     {
       title: 'Exomiser',
@@ -42,7 +47,7 @@ export class ToolSectionComponent {
       description:
         'Seamlessly integrate structured clinical data with high-throughput sequencing results to pinpoint causative mutations. Exomiser filters whole-exome and whole-genome sequencing data through rigorous variant frequency and pathogenicity checks, then ranks the remaining variants based on how well the known functions of the affected genes match the patient\'s specific HPO phenotypic profile.',
       image: 'assets/highlight-images/exomiser.png',
-      routerLink: '',
+      status: 'coming-soon',
     }
   ];
 }

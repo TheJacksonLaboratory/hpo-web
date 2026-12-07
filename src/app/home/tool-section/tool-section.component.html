@@ -1,6 +1,6 @@
 <section class="flex flex-col gap-14 w-full">
   <h2 class="text-2xl font-bold leading-8 capitalize text-[#222]">
-    Explore Available Tools
+    Explore Our Tools
   </h2>
 
   @for (tool of tools; track tool.title; let i = $index) {
@@ -18,7 +18,12 @@
 
           <div class="flex flex-1 flex-col gap-4 p-4 min-w-0">
             <div class="flex flex-col gap-2">
-              <h3 class="text-xl font-bold leading-7 text-[#222]">{{ tool.title }}</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-xl font-bold leading-7 text-[#222]">{{ tool.title }}</h3>
+                @if (tool.status === 'coming-soon') {
+                  <span class="rounded-full bg-[var(--p-slate-100)] px-2 py-0.5 text-sm font-semibold text-[var(--p-slate-800)]">Coming soon</span>
+                }
+              </div>
               <p class="text-base text-[#636363] leading-normal my-0">{{ tool.subtitle }}</p>
             </div>
             <p class="text-base text-[#222] leading-relaxed my-0">{{ tool.description }}</p>
