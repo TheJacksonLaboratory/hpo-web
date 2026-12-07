@@ -38,6 +38,12 @@ describe('NavbarComponent', () => {
     expect(labels).toEqual(['Data', 'Tools', 'Documentation']);
   });
 
+  it('shows Tools as disabled and not a link', () => {
+    const item = Array.from(render().querySelectorAll('li.p-menubar-item')).find((li) => li.textContent?.includes('Tools'));
+    expect(item?.classList).toContain('p-disabled');
+    expect(item?.querySelector('a')?.hasAttribute('href')).toBe(false);
+  });
+
   it('opens Documentation in a new tab', () => {
     const link = Array.from(render().querySelectorAll<HTMLAnchorElement>('a.p-menubar-item-link')).find((a) =>
       a.textContent?.includes('Documentation'),

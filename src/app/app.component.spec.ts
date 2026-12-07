@@ -3,7 +3,6 @@ import { AppComponent } from './app.component';
 import { environment } from '../environments/environment';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { SearchService } from './shared/search/service/search.service';
-import { NewsService } from './shared/news/news.service';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
@@ -16,7 +15,7 @@ describe('AppComponent', () => {
     imports: [
         AppComponent,
         NoopAnimationsModule],
-    providers: [SearchService, NewsService, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(), provideRouter([]),
+    providers: [SearchService, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(), provideRouter([]),
     provideLocationMocks()]
 }).compileComponents();
   }));

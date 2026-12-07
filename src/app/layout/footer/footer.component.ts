@@ -19,10 +19,11 @@ export class FooterComponent {
   readonly version = environment.VERSION;
 
   readonly navItems: FooterItem[] = [
-    { label: 'About', routerLink: '/about' },
     { label: 'License', routerLink: '/license' },
     { label: 'Funding', routerLink: '/funding' },
     { label: 'Cite', routerLink: '/citation' },
-    { label: 'Disclaimer', routerLink: '/disclaimer' }
+    { label: 'Disclaimer', routerLink: '/disclaimer' },
+    { label: 'Contact', routerLink: '/contact' },
+    { label: 'Feedback', routerLink: '/feedback' }
   ];
 }

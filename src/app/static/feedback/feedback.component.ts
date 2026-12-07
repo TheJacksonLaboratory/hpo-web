@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
+import { ContentPageComponent } from '../content-page/content-page.component';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { environment } from '../../../environments/environment';
 
 @Component({
     selector: 'app-feedback',
-    imports: [],
-    templateUrl: './feedback.component.html',
-    styleUrls: ['./feedback.component.scss']
+    imports: [ContentPageComponent],
+    templateUrl: './feedback.component.html'
 })
 export class FeedbackComponent {
   safeFormUrl: SafeResourceUrl;

@@ -24,7 +24,7 @@ interface NavbarItem extends MenuItem {
 export class NavbarComponent {
   readonly items: NavbarItem[] = [
     { label: 'Data', routerLink: 'data' },
-    { label: 'Tools', routerLink: '' },
+    { label: 'Tools', disabled: true },
     {
       label: 'Documentation',
       icon: 'pi pi-external-link',

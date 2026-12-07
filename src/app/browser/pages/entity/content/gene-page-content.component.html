@@ -65,7 +65,7 @@
         <th>Term Name</th>
       </ng-template>
       <ng-template #rowCells let-row>
-        <td><a [routerLink]="['/browse/term', row.id]" class="text-[var(--p-cyan-700)] underline">{{ row.id }}</a></td>
+        <td><a [routerLink]="['/term', row.id]" class="text-[var(--p-cyan-700)] underline">{{ row.id }}</a></td>
         <td>{{ row.name }}</td>
       </ng-template>
     </app-associations-table-block>
@@ -84,7 +84,7 @@
         <th>Disease Name</th>
       </ng-template>
       <ng-template #rowCells let-row>
-        <td><a [routerLink]="['/browse/disease', row.id]" class="text-[var(--p-cyan-700)] underline">{{ row.id }}</a></td>
+        <td><a [routerLink]="['/disease', row.id]" class="text-[var(--p-cyan-700)] underline">{{ row.id }}</a></td>
         <td>{{ row.name }}</td>
       </ng-template>
     </app-associations-table-block>

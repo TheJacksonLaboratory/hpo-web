@@ -119,7 +119,7 @@
         <th>Disease Name</th>
       </ng-template>
       <ng-template #rowCells let-row>
-        <td><a [routerLink]="['/browse/disease', row.id]" class="text-[#0177b2] underline">{{ row.id }}</a></td>
+        <td><a [routerLink]="['/disease', row.id]" class="text-[#0177b2] underline">{{ row.id }}</a></td>
         <td>{{ row.name }}</td>
       </ng-template>
     </app-associations-table-block>
@@ -139,7 +139,7 @@
         <th>Gene Symbol</th>
       </ng-template>
       <ng-template #rowCells let-row>
-        <td><a [routerLink]="['/browse/gene', row.id]" class="text-[#0177b2] underline">{{ row.id }}</a></td>
+        <td><a [routerLink]="['/gene', row.id]" class="text-[#0177b2] underline">{{ row.id }}</a></td>
         <td>{{ row.name }}</td>
       </ng-template>
     </app-associations-table-block>

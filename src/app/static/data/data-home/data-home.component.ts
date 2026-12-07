@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { MatIconModule } from '@angular/material/icon';
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from 'primeng/tabs';
 
 import { UtilityService } from '../../../shared/utility/utility.service';
@@ -18,7 +17,7 @@ interface DataFile {
 @Component({
   selector: 'app-data-home',
   standalone: true,
-  imports: [MatIconModule, Tabs, TabList, Tab, TabPanels, TabPanel],
+  imports: [Tabs, TabList, Tab, TabPanels, TabPanel],
   templateUrl: './data-home.component.html',
 })
 export class DataHomeComponent implements OnInit {

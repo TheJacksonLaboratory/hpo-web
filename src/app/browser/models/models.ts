@@ -1,4 +1,3 @@
-import { MatTableDataSource } from "@angular/material/table";
 
 export interface SimpleTerm {
   id: string;
@@ -59,31 +58,10 @@ export interface Term extends SimpleTerm {
   translations?: Translation[];
 }
 
-export interface News {
-  title: string;
-  body: string;
-  date: string;
-  teaserTitle: string;
-  monthYear?: string;
-}
-
 export interface IndividualContributer {
   lastName: string;
   firstName: string;
   location: string;
-}
-
-export interface TermCategory {
-  catLabel: string;
-  annotationCount: number;
-  termSource: MatTableDataSource<{ frequency: string, onset: string, sources: string[] }>;
-}
-
-export interface DialogData {
-  association: string;
-  id: string;
-  supported_download: EntityType[];
-  counts: { genes?: number, diseases?: number, phenotypes?: number };
 }
 
 export interface LoincEntry {
