@@ -28,8 +28,4 @@ export class AnnotationService {
   searchDisease(query: string, limit: number): Observable<OntologyAnnotationSearchResult<SimpleTerm>> {
     return this.httpClient.get<OntologyAnnotationSearchResult<SimpleTerm>>(`${environment.ONTOLOGY_NETWORK_SEARCH_API}disease?q=${query}&limit=${limit}`);
   }
-
-  searchProfile(query: string): Observable<SimpleTerm[]> {
-    return this.httpClient.get<SimpleTerm[]>(`${environment.ONTOLOGY_NETWORK_SEARCH_API}disease/intersect?p=${query}`);
-  }
 }

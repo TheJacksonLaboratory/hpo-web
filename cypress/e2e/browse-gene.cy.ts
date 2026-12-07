@@ -94,11 +94,13 @@ describe('Browse gene page (shared entity page)', () => {
     cy.get('#phenotype-associations tbody a')
       .first()
       .should('have.attr', 'href')
-      .and('include', '/browse/term/HP:');
+      .and('include', '/term/HP:')
+      .and('not.include', '/browse/');
     cy.get('#disease-associations tbody a')
       .first()
       .should('have.attr', 'href')
-      .and('include', '/browse/disease/OMIM:219800');
+      .and('include', '/disease/OMIM:219800')
+      .and('not.include', '/browse/');
   });
 
   it('omits the sections a gene has no field for', () => {

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { NEVER, Subject, of, throwError } from 'rxjs';
@@ -105,11 +106,31 @@ describe('EntityPageComponent', () => {
   });
 
   it('does not report anything when the resolve errors', () => {
-    resolve.mockReturnValue(throwError(() => new Error('not found')));
+    resolve.mockReturnValue(throwError(() => new Error('boom')));
     create();
 
     expect(record).not.toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith(['/error'], expect.anything());
+  });
+
+  it('shows the error page as not-found, keeping the URL, when the API returns 404', () => {
+    resolve.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+    create();
+
+    expect(navigate).toHaveBeenCalledWith(['/error'], {
+      skipLocationChange: true,
+      state: { entityType: EntityType.GENE, id: 'NCBIGene:5725', notFound: true },
+    });
+  });
+
+  it('marks any other failure as not a missing entry', () => {
+    resolve.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+    create();
+
+    expect(navigate).toHaveBeenCalledWith(['/error'], {
+      skipLocationChange: true,
+      state: { entityType: EntityType.GENE, id: 'NCBIGene:5725', notFound: false },
+    });
   });
 
   describe('hierarchy drawer', () => {

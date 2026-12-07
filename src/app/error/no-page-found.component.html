@@ -1,21 +1,61 @@
-<div class="container">
-  <div class="page-header">
-    <div class="page-title">
-      <i class="material-icons">error</i>
-    </div>
-    <div class="page-intro">
-      <div>{{errorMessage}}</div>
-      <div>
-        @if (errorFlag) {
-          <p>Please ensure the query is valid by searching, otherwise
-            please try our sample terms <a routerLink="/browse/term/HP:0001631"><i>Atrial septal defect</i></a>,
-            <a routerLink="/browse/disease/OMIM:154700"><i>Marfan Syndrome</i></a> or
-            <a routerLink="/browse/gene/2200"><i>FBN1</i></a></p>
-          }
-          <p><strong>If you believe this is a mistake please let us know on our issue tracker.</strong></p>
-          <a mat-raised-button href="https://github.com/TheJacksonLaboratory/hpo-web/issues" target="__blank"
-          class="mat-btn">Report Issue</a>
-        </div>
-      </div>
-    </div>
+<section class="mx-auto flex w-full max-w-3xl flex-col items-center gap-8 px-4 py-12 md:py-20 text-center">
+  <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#222] text-white">
+    <i [class]="unavailable ? 'pi pi-cloud' : 'pi pi-search'" class="text-2xl" aria-hidden="true"></i>
   </div>
+
+  <div class="flex flex-col gap-2">
+    @if (unavailable) {
+      <h1 class="m-0 text-3xl font-semibold">This {{ entityNoun }} is temporarily unavailable</h1>
+      <p class="m-0 text-lg text-[#636363]">
+        We couldn't load <strong>{{ entityError?.id }}</strong> right now. Please try again in a moment.
+      </p>
+    } @else if (entityError) {
+      <h1 class="m-0 text-3xl font-semibold">We couldn't find {{ entityNoun }} {{ entityError.id }}</h1>
+      <p class="m-0 text-lg text-[#636363]">Check the ID, or pick one of the matches below.</p>
+    } @else {
+      <h1 class="m-0 text-3xl font-semibold">Page not found</h1>
+      <p class="m-0 text-lg text-[#636363]">This link may be out of date. Try searching for what you need.</p>
+    }
+  </div>
+
+  @if (unavailable) {
+    <button pButton type="button" (click)="retry()">
+      <i class="pi pi-refresh" aria-hidden="true"></i>
+      <span>Try again</span>
+    </button>
+  } @else {
+    @if (loadingMatches) {
+      <div class="flex w-full flex-col gap-3" aria-label="Loading matches">
+        <p-skeleton height="4.5rem" />
+        <p-skeleton height="4.5rem" />
+      </div>
+    } @else if (matches.length) {
+      <div class="flex w-full flex-col gap-3 text-left">
+        <h2 class="m-0 text-xl font-semibold">Did you mean</h2>
+        @for (item of matches; track item.id) {
+          <app-search-result-card [item]="item" />
+        }
+      </div>
+    }
+
+    <div class="w-full text-left">
+      <app-search-form />
+    </div>
+  }
+
+  <div class="flex flex-col items-center gap-3">
+    <div class="flex flex-wrap justify-center gap-2">
+      <a pButton routerLink="/" [outlined]="true">
+        <i class="pi pi-home" aria-hidden="true"></i>
+        <span>Go home</span>
+      </a>
+      <a pButton routerLink="/feedback" [outlined]="true">
+        <i class="pi pi-comment" aria-hidden="true"></i>
+        <span>Tell us about this link</span>
+      </a>
+    </div>
+    <a [href]="issueUrl" target="_blank" rel="noopener" class="text-sm text-[#0177b2] underline">
+      Or report it on GitHub
+    </a>
+  </div>
+</section>

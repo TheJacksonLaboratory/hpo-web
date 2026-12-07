@@ -4,9 +4,11 @@
   [outlined]="true"
   class="w-full !px-2.5"
   [disabled]="disabled"
-  (click)="openDialog()"
+  aria-haspopup="true"
+  (click)="toggleMenu(menu, $event)"
 >
   <i class="pi pi-download"></i>
   <span class="font-bold whitespace-nowrap">Download Associations</span>
   <i class="pi pi-chevron-down"></i>
 </button>
+<p-menu #menu [model]="items" [popup]="true" appendTo="body" />

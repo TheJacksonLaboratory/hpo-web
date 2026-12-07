@@ -5,7 +5,6 @@ import { Meta } from '@angular/platform-browser';
 
 import { FooterComponent } from './layout/footer/footer.component';
 import { NavbarComponent } from './layout/navbar/navbar.component';
-import { FloatingFeedbackComponent } from './layout/floating-feedback/floating-feedback.component';
 import { environment } from '../environments/environment';
 import { SessionHistoryService } from './browser/services/session-history/session-history.service';
 
@@ -16,7 +15,6 @@ import { SessionHistoryService } from './browser/services/session-history/sessio
     RouterModule,
     NavbarComponent,
     FooterComponent,
-    FloatingFeedbackComponent,
   ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],

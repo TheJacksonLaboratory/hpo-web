@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-
-import { MatIconModule } from '@angular/material/icon';
+import { ContentPageComponent } from '../../content-page/content-page.component';
 
 @Component({
     selector: 'app-contact',
-    imports: [MatIconModule],
-    templateUrl: './contact.component.html',
-    styleUrls: ['./contact.component.scss']
+    imports: [ContentPageComponent],
+    templateUrl: './contact.component.html'
 })
 export class ContactComponent {
   generalContacts = [

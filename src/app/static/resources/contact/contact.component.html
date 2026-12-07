@@ -1,45 +1,32 @@
-<div class="container">
-  <div>
-    <h1 class="center pageTitle">Contact</h1>
-    <div class="flex flex-row flex-wrap justify-center items-center">
-      <div class="contact-general w-full sm:w-1/2 sm:ml-[25%] flex flex-col">
-        <h4>
-          For data & general human phenotype ontology questions:
-        </h4>
-        @for (contact of generalContacts; track contact) {
-          <div class="contact-card flex flex-row">
-            <div class="contact-img">
-              <img [src]="contact.src" [alt]="contact.name">
-            </div>
-            <div class="contact-bio flex-1">
-              <h3>{{contact.name}}</h3>
-              <h4>{{contact.affiliation}}</h4>
-              <a [href]="'mailto:' + contact.email" target="_blank">
-                <mat-icon>email_outline</mat-icon>
-              </a>
-            </div>
-          </div>
-        }
+<app-content-page heading="Contact">
+  <section class="flex flex-col gap-4">
+    <h2 class="m-0 text-xl font-semibold">Data and general Human Phenotype Ontology questions</h2>
+    @for (contact of generalContacts; track contact.email) {
+      <div class="flex items-center gap-4">
+        <img [src]="contact.src" [alt]="contact.name" class="h-20 w-20 shrink-0 rounded-full object-cover" />
+        <div class="flex flex-col gap-1">
+          <span class="text-lg font-semibold">{{ contact.name }}</span>
+          <span class="text-[#636363]">{{ contact.affiliation }}</span>
+          <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name" class="text-[#0177b2] w-fit">
+            <i class="pi pi-envelope" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
-      <div class="contact-technical w-full sm:w-1/2 sm:ml-[25%] flex flex-col">
-        <h4>
-          For technical hpo web application and api questions or bugs:
-        </h4>
-        @for (contact of technicalContacts; track contact) {
-          <div class="contact-card flex flex-row">
-            <div class="contact-img">
-              <img [src]="contact.src" [alt]="contact.name">
-            </div>
-            <div class="contact-bio flex-1">
-              <h3>{{contact.name}}</h3>
-              <h4>{{contact.affiliation}}</h4>
-              <a [href]="'mailto:' + contact.email" target="_blank">
-                <mat-icon>email_outline</mat-icon>
-              </a>
-            </div>
-          </div>
-        }
+    }
+  </section>
+  <section class="flex flex-col gap-4">
+    <h2 class="m-0 text-xl font-semibold">Web application and API questions or bugs</h2>
+    @for (contact of technicalContacts; track contact.email) {
+      <div class="flex items-center gap-4">
+        <img [src]="contact.src" [alt]="contact.name" class="h-20 w-20 shrink-0 rounded-full object-cover" />
+        <div class="flex flex-col gap-1">
+          <span class="text-lg font-semibold">{{ contact.name }}</span>
+          <span class="text-[#636363]">{{ contact.affiliation }}</span>
+          <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name" class="text-[#0177b2] w-fit">
+            <i class="pi pi-envelope" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
-    </div>
-  </div>
-</div>
+    }
+  </section>
+</app-content-page>

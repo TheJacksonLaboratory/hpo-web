@@ -11,7 +11,7 @@
         <span>{{ item.label }}</span>
       </a>
     } @else {
-      <a class="p-menubar-item-link flex items-center gap-2" [href]="item.url" [attr.target]="item.target"
+      <a class="p-menubar-item-link flex items-center gap-2" [attr.href]="item.url ?? null" [attr.target]="item.target"
          [attr.rel]="item.target === '_blank' ? 'noopener' : null">
         <span>{{ item.label }}</span>
         @if (item.icon) {

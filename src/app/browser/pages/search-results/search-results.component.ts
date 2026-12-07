@@ -140,7 +140,7 @@ export class SearchResultsComponent {
       this.termItems = this.termMatchingStringBuilder(this.query, terms.terms).map((term) => ({
         category: 'term' as const,
         id: term.id,
-        routerLink: `/browse/term/${term.id}`,
+        routerLink: `/term/${term.id}`,
         title: term.name,
         subtitle: term.id,
         matchingString: term['matchingString'] ?? term.name,
@@ -150,7 +150,7 @@ export class SearchResultsComponent {
       this.diseaseItems = this.responseMatchingStringBuilder<SimpleTerm>(diseases.results).map((disease) => ({
         category: 'disease' as const,
         id: disease.id,
-        routerLink: `/browse/disease/${disease.id}`,
+        routerLink: `/disease/${disease.id}`,
         title: disease.name,
         subtitle: disease.id,
         matchingString: disease['matchingString'] ?? disease.name,
@@ -160,7 +160,7 @@ export class SearchResultsComponent {
       this.geneItems = this.responseMatchingStringBuilder<SimpleTerm>(genes.results).map((gene) => ({
         category: 'gene' as const,
         id: gene.id,
-        routerLink: `/browse/gene/${gene.id}`,
+        routerLink: `/gene/${gene.id}`,
         title: gene.name,
         subtitle: gene.id,
         matchingString: gene['matchingString'] ?? gene.name,

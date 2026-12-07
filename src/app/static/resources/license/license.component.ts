@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ContentPageComponent } from '../../content-page/content-page.component';
 
 @Component({
     selector: 'app-license',
-    imports: [],
-    templateUrl: './license.component.html',
-    styleUrls: ['./license.component.css']
+    imports: [ContentPageComponent, RouterLink],
+    templateUrl: './license.component.html'
 })
 export class LicenseComponent {
   constructor() {
