@@ -17,7 +17,7 @@
   <i class="pi pi-clipboard text-2xl" aria-hidden="true"></i>
   @if (count > 0) {
     <span
-      class="absolute -top-[7px] -right-[7px] box-border h-[22px] min-w-[22px] rounded-full border-2 border-[var(--p-menubar-background)] bg-[var(--p-slate-800)] px-[5px] text-center text-xs font-bold leading-[18px] text-[var(--p-surface-0)]"
+      class="absolute -top-2 -right-2 h-5 min-w-5 rounded-full border-2 border-[var(--p-menubar-background)] bg-[var(--p-slate-800)] px-1 text-center text-xs font-bold leading-4 text-[var(--p-surface-0)]"
       aria-hidden="true"
       >{{ count > 99 ? '99+' : count }}</span
     >
@@ -28,7 +28,7 @@
   #popover
   appendTo="body"
   ariaLabelledBy="clinical-clipboard-title"
-  styleClass="w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-[var(--p-grey-300)] bg-[var(--p-surface-0)] text-left text-[#222222] shadow-[0_8px_24px_rgb(18_32_36/0.18)] before:hidden after:hidden [--p-popover-gutter:8px] [--p-popover-content-padding:0]"
+  styleClass="w-80 max-w-[calc(100vw-2rem)] overflow-hidden text-left before:hidden after:hidden"
   (onShow)="onPanelShow()"
   (onHide)="onPanelHide()"
 >
@@ -44,17 +44,17 @@
     </div>
 
     @if (count > 0) {
-      <ul class="m-0 flex max-h-[280px] list-none flex-col gap-2 overflow-y-auto overscroll-contain p-3">
+      <ul class="m-0 flex max-h-72 list-none flex-col gap-2 overflow-y-auto overscroll-contain p-3">
         @for (term of clinicalClipboard.terms(); track term.id; let i = $index) {
           <li class="flex items-center gap-2 rounded-lg border border-[var(--p-grey-300)] py-3 pl-4 pr-2">
             <div class="flex min-w-0 flex-1 flex-col">
-              <span class="break-words text-[15px] font-semibold text-[var(--p-slate-800)]">{{ term.name }}</span>
-              <span class="text-[13px] text-[#454545]">{{ term.id }}</span>
+              <span class="break-words text-base font-semibold text-[var(--p-slate-800)]">{{ term.name }}</span>
+              <span class="text-sm text-[var(--p-grey-800)]">{{ term.id }}</span>
             </div>
             <button
               type="button"
               data-clinical-clipboard-remove
-              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[#454545] cursor-pointer hover:bg-[#f7f7f7] hover:text-[var(--p-slate-800)]"
+              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-[var(--p-grey-800)] cursor-pointer hover:bg-[var(--p-surface-50)] hover:text-[var(--p-slate-800)]"
               [attr.aria-label]="'Remove ' + term.name + ' (' + term.id + ')'"
               (click)="removeTerm(term, i)"
             >
@@ -68,7 +68,7 @@
         <button
           type="button"
           data-clinical-clipboard-clear
-          class="border-0 bg-transparent p-2 text-sm font-bold text-[#bc4702] cursor-pointer hover:underline"
+          class="border-0 bg-transparent p-2 text-sm font-bold text-[var(--p-orange-600)] cursor-pointer hover:underline"
           (click)="clearAll()"
         >
           Clear all
@@ -76,9 +76,9 @@
       </div>
     } @else {
       <div class="flex flex-col items-center gap-2 px-6 py-8 text-center">
-        <i class="pi pi-clipboard text-[2.5rem] text-[#808080]" aria-hidden="true"></i>
+        <i class="pi pi-clipboard text-4xl text-[var(--p-grey-600)]" aria-hidden="true"></i>
         <p class="m-0 text-base font-bold text-[var(--p-slate-800)]">Your clipboard is empty</p>
-        <p class="m-0 text-sm text-[#454545]">
+        <p class="m-0 text-sm text-[var(--p-grey-800)]">
           Track phenotypes of interest as you browse. Copy a term ID to add it here, then export your list as a CSV.
         </p>
       </div>

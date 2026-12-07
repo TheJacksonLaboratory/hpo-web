@@ -2,10 +2,10 @@
   @let inList = clinicalClipboard.has(id);
   <button
     type="button"
-    class="inline-flex items-center gap-2 px-2 py-1 rounded-md whitespace-nowrap text-sm leading-4 font-bold cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--p-primary-color)]"
+    class="inline-flex items-center gap-2 px-2 py-1 rounded-md whitespace-nowrap text-sm leading-4 font-bold cursor-pointer transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--p-primary-color)]"
     [class]="
       inList
-        ? 'bg-[var(--p-surface-0)] text-[var(--p-slate-900)] shadow-[inset_0_0_0_1.5px_var(--p-slate-900)] hover:bg-[var(--p-surface-100)]'
+        ? 'bg-[var(--p-surface-0)] text-[var(--p-slate-900)] ring-1 ring-inset ring-[var(--p-slate-900)] hover:bg-[var(--p-surface-100)]'
         : 'bg-[var(--p-slate-900)] text-[var(--p-surface-0)] hover:opacity-90'
     "
     [attr.aria-pressed]="inList"
