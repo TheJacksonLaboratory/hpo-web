@@ -1,39 +1,68 @@
 import { Component, Input } from '@angular/core';
+import { MenuItem } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
-import { DialogService } from '../../../../shared/dialog-excel-download/dialog.service';
+import { Menu } from 'primeng/menu';
+import { environment } from '../../../../../environments/environment';
+
+/** Menu label and download path segment for each supported `counts` key. */
+const DOWNLOADS: Record<string, { label: string; path: string }> = {
+  terms: { label: 'Phenotypes', path: 'phenotype' },
+  diseases: { label: 'Diseases', path: 'disease' },
+  genes: { label: 'Genes', path: 'gene' },
+};
 
 /**
- * Opens the shared download dialog for the current entity's associations.
- *
- * Replaces the identical `downloadDialog()` wiring and button markup that each
- * of the three legacy entity pages carried its own copy of.
+ * Button that opens a dropdown of the current entity's association sets and
+ * downloads the chosen set as a spreadsheet.
  */
 @Component({
   selector: 'app-export-associations-button',
   standalone: true,
-  imports: [ButtonDirective],
+  imports: [ButtonDirective, Menu],
   templateUrl: './export-associations-button.component.html',
 })
 export class ExportAssociationsButtonComponent {
-  /** Entity id whose associations the dialog will export. */
+  /** Entity id whose associations are downloaded. */
   @Input() id: string;
 
   /**
-   * Row count per downloadable association set, keyed by the name the dialog
-   * expects (`diseases`, `genes`, ...). Drives both what the dialog offers and
-   * whether the button is enabled.
+   * Row count per association set, keyed by `terms`, `diseases` or `genes`.
+   * Each key becomes a menu item, disabled when its count is zero; unknown
+   * keys are ignored.
    */
   @Input() counts: Record<string, number> = {};
 
-  constructor(private dialogService: DialogService) {}
+  /** Menu items for the current `id` and `counts`, rebuilt each time the menu opens. */
+  items: MenuItem[] = [];
 
   /** True when there is nothing to export, i.e. every count is zero. */
   get disabled(): boolean {
     return Object.values(this.counts).every((count) => !count);
   }
 
-  /** Opens the download dialog for {@link id} with the available {@link counts}. */
-  openDialog(): void {
-    this.dialogService.openDownloadDialog(this.id, this.counts);
+  /**
+   * Rebuilds the menu items and toggles the popup menu.
+   *
+   * @param menu The popup menu to toggle.
+   * @param event The click event the menu positions itself against.
+   */
+  toggleMenu(menu: Menu, event: Event): void {
+    this.items = Object.entries(this.counts)
+      .filter(([key]) => key in DOWNLOADS)
+      .map(([key, count]) => ({
+        label: DOWNLOADS[key].label,
+        disabled: !count,
+        command: () => this.download(DOWNLOADS[key].path),
+      }));
+    menu.toggle(event);
+  }
+
+  /**
+   * Starts the download of one association set for the current entity.
+   *
+   * @param path Association type segment of the download URL (`phenotype`, `disease` or `gene`).
+   */
+  private download(path: string): void {
+    window.open(`${environment.ONTOLOGY_NETWORK_ANNOTATION_API}${this.id}/download/${path}`, '_self');
   }
 }
