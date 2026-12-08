@@ -23,17 +23,6 @@
         }
       </div>
     }
-    @if (showAdditionalCriteria) {
-      <!-- Visual-only stub: no additional-criteria form exists in the design yet -->
-      <button
-        type="button"
-        class="flex items-center gap-2 text-base font-bold text-[#0177b2] bg-transparent border-0 cursor-pointer p-0 w-fit"
-        (click)="toggleAdditionalCriteria()"
-      >
-        <i class="pi" [class.pi-chevron-right]="!additionalCriteriaExpanded" [class.pi-chevron-down]="additionalCriteriaExpanded"></i>
-        Additional Search Criteria
-      </button>
-    }
   </div>
 
   @if (showAdditionalCriteria) {

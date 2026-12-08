@@ -132,6 +132,16 @@ if (environment.production) {
           }
         }
       },
+      popover: {
+        root: {
+          borderRadius: '0.5rem',
+          shadow: '0 8px 24px rgb(18 32 36 / 0.18)',
+          gutter: '8px'
+        },
+        content: {
+          padding: '0'
+        }
+      },
       select: {
         option: {
           focusBackground: '{primary.50}'
