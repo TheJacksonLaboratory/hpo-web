@@ -4,12 +4,16 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { PopoverModule } from 'primeng/popover';
+import { filter, map } from 'rxjs';
 import {
   ClinicalClipboardService,
   ClipboardTerm,
@@ -18,16 +22,20 @@ import {
 /** File name of the Clinical Clipboard export. */
 const CSV_FILE_NAME = 'clinical-clipboard.csv';
 
+/** Matches the URLs of term, gene and disease pages, where ID badges add terms. */
+const ENTITY_ROUTE = /^\/(term|gene|disease)\//;
+
 /**
  * Navbar button showing how many terms are on the Clinical Clipboard, and the
- * popover panel it opens to review, remove, clear and export them.
+ * popover panel it opens to review, remove, clear and export them. The button
+ * is hidden while the list is empty, except on term, gene and disease pages.
  */
 @Component({
   selector: 'app-clinical-clipboard',
   imports: [ButtonModule, PopoverModule],
   templateUrl: './clinical-clipboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'relative flex items-center' },
+  host: { class: 'relative flex items-center', '[class.hidden]': '!visible()' },
 })
 export class ClinicalClipboardComponent {
   readonly clinicalClipboard = inject(ClinicalClipboardService);
@@ -39,6 +47,24 @@ export class ClinicalClipboardComponent {
   readonly announcement = signal('');
 
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+
+  /** The current URL after redirects. */
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /**
+   * Whether the button is shown: when the list has terms, on a term, gene or
+   * disease page, or while the panel is open.
+   */
+  readonly visible = computed(
+    () => this.clinicalClipboard.count() > 0 || ENTITY_ROUTE.test(this.url()) || this.panelOpen(),
+  );
   private readonly toggleButton = viewChild.required<ElementRef<HTMLButtonElement>>('toggleButton');
 
   /** Marks the panel open and moves focus to its heading. */

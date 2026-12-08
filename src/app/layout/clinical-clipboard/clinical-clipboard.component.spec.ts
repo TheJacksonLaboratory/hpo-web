@@ -1,7 +1,12 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { Router, provideRouter } from '@angular/router';
 import { ClinicalClipboardComponent } from './clinical-clipboard.component';
 import { ClinicalClipboardService } from '../../browser/services/clinical-clipboard/clinical-clipboard.service';
+
+@Component({ template: '' })
+class BlankPageComponent {}
 
 describe('ClinicalClipboardComponent', () => {
   const hypertension = { id: 'HP:0000822', name: 'Hypertension' };
@@ -13,7 +18,10 @@ describe('ClinicalClipboardComponent', () => {
 
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ imports: [ClinicalClipboardComponent, NoopAnimationsModule] });
+    TestBed.configureTestingModule({
+      imports: [ClinicalClipboardComponent, NoopAnimationsModule],
+      providers: [provideRouter([{ path: '**', component: BlankPageComponent }])],
+    });
     service = TestBed.inject(ClinicalClipboardService);
     fixture = TestBed.createComponent(ClinicalClipboardComponent);
     el = fixture.nativeElement;
@@ -46,6 +54,41 @@ describe('ClinicalClipboardComponent', () => {
     terms.forEach((term) => service.add(term));
     fixture.detectChanges();
   }
+
+  /** Navigates to a URL and renders the result. */
+  async function navigate(url: string): Promise<void> {
+    await TestBed.inject(Router).navigateByUrl(url);
+    fixture.detectChanges();
+  }
+
+  const hidden = () => el.classList.contains('hidden');
+
+  it('hides the button on a non-entity page while the list is empty', async () => {
+    await navigate('/');
+    expect(hidden()).toBe(true);
+  });
+
+  it('shows the button on an entity page while the list is empty', async () => {
+    for (const url of ['/term/HP:0000118', '/gene/NCBIGene:2200', '/disease/OMIM:154700']) {
+      await navigate(url);
+      expect(hidden()).toBe(false);
+    }
+  });
+
+  it('shows the button on any page once the list has terms', async () => {
+    await navigate('/');
+    seed(hypertension);
+    expect(hidden()).toBe(false);
+  });
+
+  it('keeps the button while the panel is open after clearing all', async () => {
+    await navigate('/');
+    seed(hypertension);
+    await open();
+    panel()!.querySelector<HTMLButtonElement>('[data-clinical-clipboard-clear]')!.click();
+    fixture.detectChanges();
+    expect(hidden()).toBe(false);
+  });
 
   it('shows no badge when empty, and the empty state when opened', async () => {
     expect(panel()).toBeNull();
