@@ -41,7 +41,8 @@ const BADGE_CLASS: Record<EntityType, string> = {
         class="inline-flex size-8 items-center justify-center rounded-md text-base text-white"
         [class]="badgeClass()"
       >
-        <fa-icon [icon]="icon()" [transform]="transform()" />
+        <!-- Flex, so the SVG drops Font Awesome's baseline offset and centres in the square. -->
+        <fa-icon class="flex" [icon]="icon()" [transform]="transform()" />
       </span>
     } @else {
       <fa-icon [icon]="icon()" [transform]="transform()" />
