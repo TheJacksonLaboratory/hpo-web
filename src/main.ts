@@ -115,10 +115,13 @@ if (environment.production) {
         // root they are silently ignored (as menubar/message below already do).
         colorScheme: {
           light: {
+            // Figma System Colors: table header uses the nav navy with white text.
             headerCell: {
-              background: '{teal.300}',
-              borderColor: '{grey.300}',
-              color: '{grey.900}'
+              background: '{navy.800}',
+              hoverBackground: '{navy.800}',
+              borderColor: '{navy.800}',
+              color: '#ffffff',
+              hoverColor: '#ffffff'
             }
           }
         },
@@ -129,12 +132,22 @@ if (environment.production) {
       menubar: {
         colorScheme: {
           light: {
+            // Figma System Colors: the bar is Jnavy/800 with white text; hover is a
+            // translucent white overlay. The collapsed menu panel uses the same navy.
             root: {
-              background: '{teal.400}',
-              color: '#000000'
+              background: '{navy.800}',
+              color: '#ffffff'
             },
             item: {
-              color: '#000000'
+              color: '#ffffff',
+              focusBackground: 'rgba(255, 255, 255, 0.14)',
+              focusColor: '#ffffff',
+              activeBackground: 'rgba(255, 255, 255, 0.14)',
+              activeColor: '#ffffff'
+            },
+            submenu: {
+              background: '{navy.800}',
+              borderColor: '{navy.800}'
             }
           }
         }

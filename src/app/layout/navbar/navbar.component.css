@@ -3,7 +3,7 @@
  * to reach PrimeNG's menubar markup.
  */
 
-/* Copied Terms button: bar text color at rest; on hover it matches the menu links. */
+/* Copied Terms button: bar text color at rest; on hover the same overlay as the menu links. */
 app-navbar .app-navbar__copied-terms {
   display: inline-flex;
   align-items: center;
@@ -18,12 +18,13 @@ app-navbar .app-navbar__copied-terms {
 }
 
 app-navbar .app-navbar__copied-terms:hover {
-  background: #ffffff;
-  color: #222222; /* grey.900, the menu links' hover text color */
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
 }
 
+/* Jcyan/50, the bar's active color, so the ring reads against navy. */
 app-navbar .app-navbar__copied-terms:focus-visible {
-  outline: 2px solid #000000;
+  outline: 2px solid var(--p-cyan-50);
   outline-offset: 2px;
 }
 

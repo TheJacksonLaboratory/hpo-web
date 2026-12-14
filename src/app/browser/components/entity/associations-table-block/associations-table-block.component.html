@@ -73,7 +73,7 @@
       </ng-template>
       @if (groupRowsBy && groupHeaderCellsTpl) {
         <ng-template pTemplate="groupheader" let-row>
-          <tr class="bg-[var(--p-slate-800)] text-[var(--p-surface-0)]">
+          <tr class="bg-jslate-700 text-white">
             <ng-container *ngTemplateOutlet="groupHeaderCellsTpl; context: { $implicit: row, row: row }"></ng-container>
           </tr>
         </ng-template>
