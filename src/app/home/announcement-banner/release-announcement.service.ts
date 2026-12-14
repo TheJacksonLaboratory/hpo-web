@@ -6,6 +6,49 @@ import { Announcement } from './announcement.model';
 interface GitHubRelease {
   tag_name: string;
   html_url: string;
+  body?: string | null;
+}
+
+/** One `<summary>Label: N</summary>` count from the release notes, e.g. "HPO terms added: 124". */
+interface ReleaseChangeCount {
+  label: string;
+  count: number;
+}
+
+const DEFAULT_BODY = 'A new version of the Human Phenotype Ontology is now available.';
+
+const SUMMARY_COUNT = /<summary>\s*([^<:]+?):\s*([\d,]+)\s*<\/summary>/g;
+
+/**
+ * Collects every `<summary>Label: N</summary>` count from GitHub release-notes markdown,
+ * in the order they appear. Returns an empty array when the notes are missing or have none.
+ */
+function parseChangeCounts(notes: string | null | undefined): ReleaseChangeCount[] {
+  if (!notes) {
+    return [];
+  }
+  return Array.from(notes.matchAll(SUMMARY_COUNT), ([, label, count]) => ({
+    label: label.trim(),
+    count: Number(count.replace(/,/g, '')),
+  }));
+}
+
+/**
+ * Formats change counts as sentence fragments, e.g. "HPO terms added" / 124 becomes
+ * "124 terms added".
+ */
+function describeChangeCount({ label, count }: ReleaseChangeCount): string {
+  const phrase = label.replace(/^HPO terms\b/, 'terms');
+  return `${count.toLocaleString('en-US')} ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}`;
+}
+
+/** Builds the announcement body, listing the release's change counts when the notes have any. */
+function releaseBody(notes: string | null | undefined): string {
+  const counts = parseChangeCounts(notes);
+  if (counts.length === 0) {
+    return DEFAULT_BODY;
+  }
+  return `${DEFAULT_BODY.slice(0, -1)}: ${counts.map(describeChangeCount).join(', ')}.`;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -22,9 +65,9 @@ export class ReleaseAnnouncementService {
           id: `release-${release.tag_name}`,
           type: 'release' as const,
           title: `HPO ${release.tag_name} Released`,
-          body: 'A new version of the Human Phenotype Ontology is now available.',
+          body: releaseBody(release.body),
           link: {
-            label: 'view release notes',
+            label: 'release notes',
             href: release.html_url,
             external: true,
           },
