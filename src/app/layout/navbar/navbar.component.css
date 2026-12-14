@@ -22,7 +22,7 @@ app-navbar .app-navbar__copied-terms:hover {
   color: inherit;
 }
 
-/* Jcyan/50, the bar's active color, so the ring reads against navy. */
+/* Focus ring in Jcyan/50, the bar's active color. */
 app-navbar .app-navbar__copied-terms:focus-visible {
   outline: 2px solid var(--p-cyan-50);
   outline-offset: 2px;

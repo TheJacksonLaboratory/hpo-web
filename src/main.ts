@@ -68,8 +68,7 @@ if (environment.production) {
           },
           // Figma inputtext/disabled/color. The preset ships #636363, which is
           // the card-subtitle/muted value and reads as active copy.
-          // Placeholders use the muted text color: Echo's #808080 is under the
-          // 4.5:1 AA minimum on white.
+          // Field borders and placeholders use the muted text color, {grey.700}.
           formField: {
             borderColor: '{grey.700}',
             disabledColor: '{grey.600}',
