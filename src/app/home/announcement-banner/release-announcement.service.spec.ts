@@ -36,7 +36,7 @@ describe('ReleaseAnnouncementService', () => {
         title: 'HPO v2026.04.01 Released',
         body: 'A new version of the Human Phenotype Ontology is now available.',
         link: {
-          label: 'view release notes',
+          label: 'release notes',
           href: 'https://github.com/obophenotype/human-phenotype-ontology/releases/tag/v2026.04.01',
           external: true,
         },
@@ -52,6 +52,78 @@ describe('ReleaseAnnouncementService', () => {
       tag_name: 'v2026.04.01',
       html_url:
         'https://github.com/obophenotype/human-phenotype-ontology/releases/tag/v2026.04.01',
+    });
+  });
+
+  it('lists the change counts from the release notes in the body', (done) => {
+    service.fetch().subscribe((result) => {
+      expect(result[0].body).toBe(
+        'A new version of the Human Phenotype Ontology is now available: ' +
+          '1,124 terms added, 254 synonyms added, 51 text definitions changed, ' +
+          '19 terms obsoleted with replacement.'
+      );
+      done();
+    });
+
+    httpMock.expectOne(apiUrl).flush({
+      tag_name: 'v2026-12-09',
+      html_url: 'https://github.com/obophenotype/human-phenotype-ontology/releases/tag/v2026-12-09',
+      body: [
+        '## Content changes',
+        '<details>',
+        '<summary>HPO terms added: 1,124</summary>',
+        '',
+        '| Term |',
+        '| Craniotabes (HP:6001558) |',
+        '</details>',
+        '<details>',
+        '<summary>Synonyms added: 254</summary>',
+        '</details>',
+        '<details>',
+        '<summary>HPO terms renamed: 0</summary>',
+        '</details>',
+        '<details>',
+        '<summary>Text definitions changed: 51</summary>',
+        '</details>',
+        '<details>',
+        '<summary>HPO terms obsoleted with replacement: 19</summary>',
+        '</details>',
+        '## Other',
+      ].join('\n'),
+    });
+  });
+
+  it('falls back to the generic body when the notes have no change counts', (done) => {
+    service.fetch().subscribe((result) => {
+      expect(result[0].body).toBe(
+        'A new version of the Human Phenotype Ontology is now available.'
+      );
+      done();
+    });
+
+    httpMock.expectOne(apiUrl).flush({
+      tag_name: 'v2026-12-09',
+      html_url: 'https://github.com/obophenotype/human-phenotype-ontology/releases/tag/v2026-12-09',
+      body: '## Other\n<details><summary>Show details</summary></details>',
+    });
+  });
+
+  it('falls back to the generic body when every change count is zero', (done) => {
+    service.fetch().subscribe((result) => {
+      expect(result[0].body).toBe(
+        'A new version of the Human Phenotype Ontology is now available.'
+      );
+      done();
+    });
+
+    httpMock.expectOne(apiUrl).flush({
+      tag_name: 'v2026-12-09',
+      html_url: 'https://github.com/obophenotype/human-phenotype-ontology/releases/tag/v2026-12-09',
+      body: [
+        '## Content changes',
+        '<details><summary>HPO terms added: 0</summary></details>',
+        '<details><summary>Synonyms added: 0</summary></details>',
+      ].join('\n'),
     });
   });
 
