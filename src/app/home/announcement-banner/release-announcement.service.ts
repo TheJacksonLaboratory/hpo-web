@@ -42,9 +42,12 @@ function describeChangeCount({ label, count }: ReleaseChangeCount): string {
   return `${count.toLocaleString('en-US')} ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}`;
 }
 
-/** Builds the announcement body, listing the release's change counts when the notes have any. */
+/**
+ * Builds the announcement body, listing the release's non-zero change counts. Falls back to the
+ * generic body when the notes have no counts, or only zero counts.
+ */
 function releaseBody(notes: string | null | undefined): string {
-  const counts = parseChangeCounts(notes);
+  const counts = parseChangeCounts(notes).filter(({ count }) => count > 0);
   if (counts.length === 0) {
     return DEFAULT_BODY;
   }
