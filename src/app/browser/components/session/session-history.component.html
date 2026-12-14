@@ -1,10 +1,10 @@
-<nav #nav aria-label="Session History" class="relative overflow-hidden bg-[#f0faff] px-3 py-2">
+<nav #nav aria-label="Session History" class="relative overflow-hidden bg-session px-3 py-2">
   <div class="flex items-center justify-between gap-3">
-    <p class="text-xs text-[#636363] my-0">Session History</p>
+    <p class="text-xs text-fg-muted my-0">Session History</p>
     @if (trail().steps.length > 1) {
       <button
         type="button"
-        class="cursor-pointer border-0 bg-transparent p-0 text-xs text-[#0177b2] hover:underline"
+        class="cursor-pointer border-0 bg-transparent p-0 text-xs text-primary hover:text-primary-hover hover:underline"
         (click)="clear()"
       >
         Clear history
@@ -47,12 +47,12 @@
         @if (item.kind === 'step') {
           <li class="flex items-center gap-2" [class.min-w-0]="item.isCurrent" [class.shrink-0]="!item.isCurrent">
             @if (item.isCurrent) {
-              <span class="flex min-w-0 items-center gap-2 text-[var(--p-text-color)]" aria-current="page">
+              <span class="flex min-w-0 items-center gap-2 text-session-current" aria-current="page">
                 <app-entity-icon [type]="item.step.entityType" /><span class="truncate">{{ item.step.label }}</span>
               </span>
             } @else {
               <a
-                class="flex items-center gap-2 text-[#0177b2] no-underline hover:underline"
+                class="flex items-center gap-2 text-primary no-underline hover:!text-primary-hover hover:underline"
                 [href]="href(item.step)"
                 (click)="onStepClick($event, item.index)"
               >
@@ -60,14 +60,14 @@
               </a>
             }
             @if (!last) {
-              <i class="pi pi-angle-right text-[#636363]" aria-hidden="true"></i>
+              <i class="pi pi-angle-right text-fg-muted" aria-hidden="true"></i>
             }
           </li>
         } @else {
           <li class="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              class="cursor-pointer border-0 bg-transparent p-0 font-semibold leading-none text-[#0177b2] hover:underline"
+              class="cursor-pointer border-0 bg-transparent p-0 font-semibold leading-none text-primary hover:text-primary-hover hover:underline"
               aria-haspopup="menu"
               [attr.data-kind]="item.kind"
               [attr.aria-label]="menuLabel(item.kind)"
@@ -76,7 +76,7 @@
               ...
             </button>
             @if (!last) {
-              <i class="pi pi-angle-right text-[#636363]" aria-hidden="true"></i>
+              <i class="pi pi-angle-right text-fg-muted" aria-hidden="true"></i>
             }
           </li>
         }

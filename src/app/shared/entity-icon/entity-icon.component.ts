@@ -16,11 +16,11 @@ const ICON_TRANSFORM: Partial<Record<EntityType, string>> = {
   [EntityType.GENE]: 'rotate-45',
 };
 
-/** Background color of each entity type's badge. */
-const BADGE_COLOR: Record<EntityType, string> = {
-  [EntityType.PHENOTYPE]: '#0b4470',
-  [EntityType.DISEASE]: '#26706a',
-  [EntityType.GENE]: '#2f3ea8',
+/** Tailwind background class of each entity type's badge (--result-icon-*-background). */
+const BADGE_CLASS: Record<EntityType, string> = {
+  [EntityType.PHENOTYPE]: 'bg-result-phenotype',
+  [EntityType.DISEASE]: 'bg-result-disease',
+  [EntityType.GENE]: 'bg-result-gene',
 };
 
 /**
@@ -39,7 +39,7 @@ const BADGE_COLOR: Record<EntityType, string> = {
     @if (badge()) {
       <span
         class="inline-flex size-8 items-center justify-center rounded-md text-base text-white"
-        [style.background-color]="badgeColor()"
+        [class]="badgeClass()"
       >
         <fa-icon [icon]="icon()" [transform]="transform()" />
       </span>
@@ -61,6 +61,6 @@ export class EntityIconComponent {
   /** Font Awesome transform for {@link type}, or undefined for none. */
   readonly transform = computed(() => ICON_TRANSFORM[this.type()]);
 
-  /** Badge background color for {@link type}. */
-  readonly badgeColor = computed(() => BADGE_COLOR[this.type()]);
+  /** Badge background class for {@link type}. */
+  readonly badgeClass = computed(() => BADGE_CLASS[this.type()]);
 }
