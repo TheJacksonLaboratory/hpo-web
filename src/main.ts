@@ -148,6 +148,11 @@ if (environment.production) {
             submenu: {
               background: '{navy.800}',
               borderColor: '{navy.800}'
+            },
+            mobileButton: {
+              focusRing: {
+                color: '{cyan.50}'
+              }
             }
           }
         }
