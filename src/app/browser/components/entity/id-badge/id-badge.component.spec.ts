@@ -147,7 +147,7 @@ describe('IdBadgeComponent', () => {
       expect(service.terms()).toEqual([{ id: 'HP:0001250', name: 'Seizure' }]);
       expect(button().getAttribute('aria-pressed')).toBe('true');
       expect(button().querySelector('i')!.classList).toContain('pi-check');
-      expect(button().textContent).toContain('Copied to Clipboard');
+      expect(button().querySelector('span')!.textContent!.trim()).toBe('Copied');
 
       jest.advanceTimersByTime(1500);
       fixture.detectChanges();

@@ -96,7 +96,7 @@ export class IdBadgeComponent {
     if (added) {
       this.clipboard.copy(this.id);
     }
-    this.collectFeedback = added ? 'Copied to Clipboard' : 'Removed from Clipboard';
+    this.collectFeedback = added ? 'Copied' : 'Removed from Clipboard';
     clearTimeout(this.resetTimer);
     this.resetTimer = setTimeout(() => (this.collectFeedback = undefined), COPIED_FEEDBACK_MS);
   }
