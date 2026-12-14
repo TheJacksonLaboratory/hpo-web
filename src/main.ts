@@ -16,6 +16,13 @@ if (environment.production) {
 }
  const HpoTheme = definePreset(EchoPreset, {
     semantic: {
+      // Figma System Colors: keyboard focus ring, 2px with a 2px offset in the primary color.
+      focusRing: {
+        width: '2px',
+        style: 'solid',
+        color: '{primary.color}',
+        offset: '2px'
+      },
       primary: {
         50: '{cyan.50}',
         100: '{cyan.100}',
@@ -29,11 +36,43 @@ if (environment.production) {
         900: '{cyan.900}',
       },
       colorScheme: {
+        // Figma System Colors (02 Tokens), light values. Every value is an Echo primitive.
         light: {
+          primary: {
+            color: '{primary.700}',
+            contrastColor: '#ffffff',
+            hoverColor: '{primary.800}',
+            activeColor: '{primary.800}'
+          },
+          text: {
+            color: '{grey.900}',
+            hoverColor: '{grey.900}',
+            // Secondary text (Echo text/detail), emitted as --p-text-detail.
+            detail: '{grey.800}',
+            mutedColor: '{grey.700}',
+            hoverMutedColor: '{grey.800}'
+          },
+          content: {
+            background: '#ffffff',
+            hoverBackground: '{grey.200}',
+            borderColor: '{grey.300}'
+          },
+          highlight: {
+            background: '{cyan.50}',
+            focusBackground: '{cyan.100}',
+            color: '{primary.700}',
+            focusColor: '{primary.800}'
+          },
+          focusRing: {
+            shadow: 'none'
+          },
           // Figma inputtext/disabled/color. The preset ships #636363, which is
           // the card-subtitle/muted value and reads as active copy.
+          // Placeholders use the muted text color: Echo's #808080 is under the
+          // 4.5:1 AA minimum on white.
           formField: {
-            disabledColor: '#808080'
+            disabledColor: '{grey.600}',
+            placeholderColor: '{grey.700}'
           },
           surface: {
             0: '#ffffff',
@@ -103,10 +142,14 @@ if (environment.production) {
       message: {
         colorScheme: {
           light: {
+            // Echo toast/info: the home announcement banner.
             info: {
               background: '{teal.50}',
-              borderColor: '{teal.300}',
-              color: '{teal.700}'
+              borderColor: '{teal.600}',
+              color: '{teal.700}',
+              closeButton: {
+                hoverBackground: '{teal.100}'
+              }
             }
           }
         }
@@ -115,19 +158,35 @@ if (environment.production) {
          colorScheme: {
           light: {
             link: {
-              color: '{primary.700}',
+              color: '{primary.color}',
             },
             // Figma button/outlined/*: border and label share one colour. The
             // preset tints the border, which reads as a disabled control.
             outlined: {
               primary: {
-                borderColor: '#0177b2',
-                color: '#0177b2'
+                borderColor: '{primary.color}',
+                color: '{primary.color}'
               },
               warn: {
                 borderColor: '#bc4702',
                 color: '#bc4702'
               }
+            }
+          }
+        }
+      },
+      // Echo paginator: the current page is a filled slate circle.
+      paginator: {
+        colorScheme: {
+          light: {
+            navButton: {
+              color: '{grey.800}',
+              hoverColor: '{grey.800}',
+              selectedBackground: '{slate.700}',
+              selectedColor: '#ffffff'
+            },
+            currentPageReport: {
+              color: '{grey.800}'
             }
           }
         }
@@ -139,11 +198,11 @@ if (environment.production) {
       },
       tabs: {
         tablist: {
-          background: 'white',
+          background: '{content.background}',
           // Without this the only line under the tabs is each tab's own bottom border,
           // so it stopped at the last tab instead of running the width of the panel.
           borderWidth: '0 0 1px 0',
-          borderColor: '#D9D9D9',
+          borderColor: '{content.border.color}',
         },
         tabpanel: {
           // PrimeNG applies this to .p-tabpanels, the container. Zero the sides so panel
@@ -153,11 +212,11 @@ if (environment.production) {
         },
         tab: {
           borderWidth: '0 0 1px 0',
-          color: '#636363',
-          activeColor: '{primary.700}',
-          borderColor: '#D9D9D9',
-          hoverBorderColor: '#D9D9D9',
-          activeBorderColor: '{primary.700}',
+          color: '{text.muted.color}',
+          activeColor: '{primary.color}',
+          borderColor: '{content.border.color}',
+          hoverBorderColor: '{content.border.color}',
+          activeBorderColor: '{primary.color}',
         },
         colorScheme: {
           light: {

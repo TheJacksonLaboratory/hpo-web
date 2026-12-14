@@ -3,6 +3,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Colors with no Echo token (Figma System Colors, "local"). Echo colors come from the
+ * PrimeNG preset in main.ts as --p-* variables.
+ */
+:root {
+  --session-history-background: var(--p-cyan-50);
+  --session-history-border: var(--p-cyan-50);
+  --session-history-current-color: var(--p-slate-700);
+  --result-icon-phenotype-background: var(--p-navy-800);
+  --result-icon-gene-background: var(--p-indigo-500);
+  --result-icon-disease-background: var(--p-teal-700);
+}
+
 html, body {
   line-height: 1;
   font-size: 16px;
@@ -26,7 +39,7 @@ hr {
   margin-top: 20px;
   margin-bottom: 20px;
   border: 0;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--p-content-border-color);
 }
 
 img {
@@ -104,14 +117,9 @@ sup {
 }
 
 a {
-  color: #007bff;
+  color: var(--p-primary-color);
   text-decoration: none;
   background-color: transparent;
-}
-
-a:hover {
-  color: #0056b3;
-  text-decoration: underline;
 }
 
 a:not([href]):not([tabindex]) {
@@ -179,7 +187,7 @@ table {
 caption {
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
-  color: #6c757d;
+  color: var(--p-text-muted-color);
   text-align: left;
   caption-side: bottom;
 }
