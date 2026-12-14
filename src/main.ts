@@ -71,6 +71,7 @@ if (environment.production) {
           // Placeholders use the muted text color: Echo's #808080 is under the
           // 4.5:1 AA minimum on white.
           formField: {
+            borderColor: '{grey.700}',
             disabledColor: '{grey.600}',
             placeholderColor: '{grey.700}'
           },
@@ -172,6 +173,7 @@ if (environment.production) {
           light: {
             link: {
               color: '{primary.color}',
+              hoverColor: '{primary.hover.color}',
             },
             // Figma button/outlined/*: border and label share one colour. The
             // preset tints the border, which reads as a disabled control.

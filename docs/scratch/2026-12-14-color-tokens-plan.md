@@ -24,6 +24,14 @@ single source. No parallel hex variables.
 - Tailwind names: `fg`, `fg-detail`, `fg-muted`, `primary(-hover|-contrast)`, `content(-hover|-border)`,
   `highlight`, `surface-50`, `info-(bg|border|fg)`, `session(-border|-current)`, `result-(phenotype|gene|disease)`,
   `jnavy-*`, `jcyan-*`, `jindigo-*`, `jslate-*`.
+- Language button recolored to Echo tag/secondary (`{indigo.50}` fill, `{indigo.600}` text) after all: it exists on term pages.
+- Form field borders use `{grey.700}` (spec: input borders are `--text-muted-color`).
+- Search buttons get the `Jcyan/900` border; result titles and popular searches get the primary hover color.
+- Search page hero uses `--session-history-background`, not info teal.
+- Tool tile art panels: navy→Jcyan/800 gradient. Resource art panels: Jindigo/900.
+- Left as is: Our Impact banner keeps `growth-banner.png` (spec shows a navy→indigo gradient); `hero-banner` default
+  gradient (unused, home passes `white`); Tailwind `text-gray-900`, `text-red-600`, `bg-black`, `bg-white`; tool card
+  hover border; search empty-state panel; video poster gradient (the video is an iframe).
 - Paginator hover keeps the grey fill: PrimeNG has no nav-button hover-border token for the spec's slate outline.
 
 ## Slices (one commit each)

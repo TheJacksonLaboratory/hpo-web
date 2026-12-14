@@ -37,12 +37,12 @@
   </div>
 
   @if (showAdditionalCriteria) {
-    <p-button icon="pi pi-search" [rounded]="true" styleClass="h-12 w-12" (onClick)="submitSearch(searchQuery)" />
+    <p-button icon="pi pi-search" [rounded]="true" styleClass="h-12 w-12 !border-jcyan-900" (onClick)="submitSearch(searchQuery)" />
   } @else {
     <p-button
       label="Search"
       icon="pi pi-search"
-      styleClass="h-[3.2rem] text-xl"
+      styleClass="h-[3.2rem] text-xl !border-jcyan-900"
       (onClick)="submitSearch(searchQuery)"
     />
   }
