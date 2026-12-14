@@ -25,7 +25,7 @@
     </li>
     @for (step of trail().steps; track $index; let last = $last) {
       <li data-step class="flex shrink-0 items-center gap-2">
-        <span class="flex items-center gap-2"><i [class]="iconClass(step)"></i>{{ step.label }}</span>
+        <span class="flex items-center gap-2"><app-entity-icon [type]="step.entityType" />{{ step.label }}</span>
         @if (!last) {
           <i class="pi pi-angle-right"></i>
         }
@@ -34,14 +34,21 @@
   </ol>
 
   @if (items().length > 0) {
-    <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body" styleClass="max-h-80 overflow-y-auto" />
+    <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body" styleClass="max-h-80 overflow-y-auto">
+      <ng-template #item let-item>
+        <a class="p-menu-item-link" tabindex="-1">
+          <app-entity-icon class="p-menu-item-icon" [type]="item.state.entityType" />
+          <span class="p-menu-item-label">{{ item.label }}</span>
+        </a>
+      </ng-template>
+    </p-menu>
     <ol class="flex flex-nowrap items-center gap-2 list-none m-0 mt-2 p-0 text-base font-semibold leading-none">
       @for (item of items(); track $index; let last = $last) {
         @if (item.kind === 'step') {
           <li class="flex items-center gap-2" [class.min-w-0]="item.isCurrent" [class.shrink-0]="!item.isCurrent">
             @if (item.isCurrent) {
               <span class="flex min-w-0 items-center gap-2 text-[var(--p-text-color)]" aria-current="page">
-                <i [class]="iconClass(item.step)" aria-hidden="true"></i><span class="truncate">{{ item.step.label }}</span>
+                <app-entity-icon [type]="item.step.entityType" /><span class="truncate">{{ item.step.label }}</span>
               </span>
             } @else {
               <a
@@ -49,7 +56,7 @@
                 [href]="href(item.step)"
                 (click)="onStepClick($event, item.index)"
               >
-                <i [class]="iconClass(item.step)" aria-hidden="true"></i>{{ item.step.label }}
+                <app-entity-icon [type]="item.step.entityType" />{{ item.step.label }}
               </a>
             }
             @if (!last) {

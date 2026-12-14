@@ -12,17 +12,10 @@ import {
 import { Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
-import { EntityType } from '../../models/models';
+import { EntityIconComponent } from '../../../shared/entity-icon/entity-icon.component';
 import { SessionHistoryService } from '../../services/session-history/session-history.service';
 import { IndexedStep, SessionStep } from '../../services/session-history/session-history.types';
 import { layoutRow, stepRoute } from '../../services/session-history/session-history.trail';
-
-/** PrimeIcons class for each entity type's step icon. */
-const TYPE_ICON: Record<EntityType, string> = {
-  [EntityType.PHENOTYPE]: 'pi-bullseye',
-  [EntityType.DISEASE]: 'pi-wave-pulse',
-  [EntityType.GENE]: 'pi-share-alt',
-};
 
 /** Accessible name of each kind of "..." menu button. */
 const MENU_LABEL = {
@@ -57,7 +50,7 @@ interface Measurements {
 @Component({
   selector: 'app-session-history',
   standalone: true,
-  imports: [Menu],
+  imports: [Menu, EntityIconComponent],
   templateUrl: './session-history.component.html',
 })
 export class SessionHistoryComponent {
@@ -106,15 +99,6 @@ export class SessionHistoryComponent {
   }
 
   /**
-   * PrimeIcons classes for a step's type icon.
-   *
-   * @param step The step to show.
-   */
-  iconClass(step: SessionStep): string {
-    return `pi ${TYPE_ICON[step.entityType]}`;
-  }
-
-  /**
    * Accessible name of a "..." menu button.
    *
    * @param kind Which kind of hidden steps the button opens.
@@ -158,7 +142,7 @@ export class SessionHistoryComponent {
     this.menuItems.set(
       hidden.map(({ step, index }) => ({
         label: step.label,
-        icon: this.iconClass(step),
+        state: { entityType: step.entityType },
         command: () => this.history.goTo(index),
       })),
     );
