@@ -23,6 +23,8 @@ module.exports = {
         },
         highlight: 'var(--p-highlight-background)',
         'surface-50': 'var(--p-grey-100)',
+        'surface-500': 'var(--p-grey-600)',
+        warning: 'var(--p-orange-600)',
         info: {
           bg: 'var(--p-teal-50)',
           border: 'var(--p-teal-600)',
