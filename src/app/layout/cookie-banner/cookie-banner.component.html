@@ -1,0 +1,18 @@
+@if (consent.bannerVisible()) {
+  <section
+    role="region"
+    aria-label="Cookie consent"
+    class="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--p-slate-200)] bg-white shadow-lg"
+  >
+    <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p class="m-0 text-fg">
+        We use Google Analytics cookies to understand how this site is used. They are only set if you accept.
+        <a routerLink="/disclaimer" class="text-primary underline">Learn more</a>
+      </p>
+      <div class="flex shrink-0 gap-2">
+        <button pButton type="button" [outlined]="true" (click)="consent.decline()">Decline</button>
+        <button pButton type="button" [outlined]="true" (click)="consent.accept()">Accept</button>
+      </div>
+    </div>
+  </section>
+}

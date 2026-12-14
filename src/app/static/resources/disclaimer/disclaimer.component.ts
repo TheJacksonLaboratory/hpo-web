@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ContentPageComponent } from '../../content-page/content-page.component';
 import { ButtonDirective } from 'primeng/button';
+import { ConsentService } from '../../../shared/consent/consent.service';
 
 @Component({
     selector: 'app-disclaimer',
@@ -8,8 +9,5 @@ import { ButtonDirective } from 'primeng/button';
     templateUrl: './disclaimer.component.html'
 })
 export class DisclaimerComponent {
-
-  constructor() {
-  }
-
+  protected readonly consent = inject(ConsentService);
 }
