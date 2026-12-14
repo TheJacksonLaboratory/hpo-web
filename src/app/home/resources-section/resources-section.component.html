@@ -1,5 +1,5 @@
 <section class="flex flex-col gap-10 w-full">
-  <h2 class="text-2xl font-bold leading-8 capitalize text-[#222]">
+  <h2 class="text-2xl font-bold leading-8 capitalize text-fg">
     Other Resources
   </h2>
 
@@ -24,7 +24,7 @@
         >
           <ng-template #content>
             <div class="flex flex-col h-full overflow-hidden rounded-[12px]">
-              <div class="h-[172px] relative shrink-0 w-full overflow-hidden bg-[#1a1a2e]">
+              <div class="h-[172px] relative shrink-0 w-full overflow-hidden bg-jindigo-900">
                 @if (resource.header.type === 'image') {
                   <img
                     [src]="resource.header.src"
@@ -35,7 +35,7 @@
                 } @else {
                   <div
                     class="absolute inset-0 flex items-center justify-center"
-                    [style.background-color]="resource.header.bgColor ?? '#1a1a2e'"
+                    [style.background-color]="resource.header.bgColor ?? 'var(--p-indigo-900)'"
                   >
                     <i
                       [class]="resource.header.icon"
@@ -48,14 +48,14 @@
 
               <div class="flex flex-col gap-4 p-4 flex-1">
                 <div class="flex flex-col gap-2">
-                  <h3 class="text-xl font-bold leading-7 text-[#222] my-0">
+                  <h3 class="text-xl font-bold leading-7 text-fg my-0">
                     {{ resource.title }}
                   </h3>
-                  <p class="text-base text-[#636363] leading-normal my-0">
+                  <p class="text-base text-fg-muted leading-normal my-0">
                     {{ resource.subtitle }}
                   </p>
                 </div>
-                <p class="text-base text-[#222] leading-relaxed my-0">
+                <p class="text-base text-fg leading-relaxed my-0">
                   {{ resource.description }}
                 </p>
               </div>

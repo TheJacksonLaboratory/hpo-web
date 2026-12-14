@@ -8,18 +8,18 @@
       <div class="flex flex-col gap-1 px-2 w-full">
         <a
           [routerLink]="item.routerLink"
-          class="font-semibold text-base leading-6 text-[#0177b2] underline w-fit"
+          class="font-semibold text-base leading-6 text-primary underline w-fit"
         >
           {{ item.title }}
         </a>
-        <p class="text-base text-[#636363] my-0">{{ item.subtitle }}</p>
+        <p class="text-base text-fg-muted my-0">{{ item.subtitle }}</p>
         @if (item.description) {
           <p
-            class="text-base text-[#222] leading-relaxed my-0"
+            class="text-base text-fg leading-relaxed my-0"
             [innerHTML]="{ name: item.description } | highlight: query"
           ></p>
         } @else {
-          <p class="text-base italic text-[#636363] leading-relaxed my-0">No description provided.</p>
+          <p class="text-base italic text-fg-muted leading-relaxed my-0">No description provided.</p>
         }
       </div>
     </ng-template>

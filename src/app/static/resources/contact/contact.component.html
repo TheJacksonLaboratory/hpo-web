@@ -6,8 +6,8 @@
         <img [src]="contact.src" [alt]="contact.name" class="h-20 w-20 shrink-0 rounded-full object-cover" />
         <div class="flex flex-col gap-1">
           <span class="text-lg font-semibold">{{ contact.name }}</span>
-          <span class="text-[#636363]">{{ contact.affiliation }}</span>
-          <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name" class="text-[#0177b2] w-fit">
+          <span class="text-fg-muted">{{ contact.affiliation }}</span>
+          <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name" class="text-primary w-fit">
             <i class="pi pi-envelope" aria-hidden="true"></i>
           </a>
         </div>
@@ -21,8 +21,8 @@
         <img [src]="contact.src" [alt]="contact.name" class="h-20 w-20 shrink-0 rounded-full object-cover" />
         <div class="flex flex-col gap-1">
           <span class="text-lg font-semibold">{{ contact.name }}</span>
-          <span class="text-[#636363]">{{ contact.affiliation }}</span>
-          <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name" class="text-[#0177b2] w-fit">
+          <span class="text-fg-muted">{{ contact.affiliation }}</span>
+          <a [href]="'mailto:' + contact.email" [attr.aria-label]="'Email ' + contact.name" class="text-primary w-fit">
             <i class="pi pi-envelope" aria-hidden="true"></i>
           </a>
         </div>

@@ -1,5 +1,5 @@
 <section class="flex flex-col gap-14 w-full">
-  <h2 class="text-2xl font-bold leading-8 capitalize text-[#222]">
+  <h2 class="text-2xl font-bold leading-8 capitalize text-fg">
     Explore Available Tools
   </h2>
 
@@ -11,17 +11,17 @@
       <ng-template #content>
         <div class="flex flex-col sm:flex-row min-h-52 overflow-hidden rounded-[12px]">
 
-          <div class="relative w-full h-48 sm:h-auto sm:w-72 sm:shrink-0 sm:self-stretch bg-[#1a1a2e]"
+          <div class="relative w-full h-48 sm:h-auto sm:w-72 sm:shrink-0 sm:self-stretch bg-[linear-gradient(90deg,var(--p-navy-800)_66.67%,var(--p-cyan-800))]"
                [class.sm:order-last]="i % 2 !== 0">
             <img [src]="tool.image" [alt]="tool.title" class="absolute inset-0 w-full h-full object-contain" />
           </div>
 
           <div class="flex flex-1 flex-col gap-4 p-4 min-w-0">
             <div class="flex flex-col gap-2">
-              <h3 class="text-xl font-bold leading-7 text-[#222]">{{ tool.title }}</h3>
-              <p class="text-base text-[#636363] leading-normal my-0">{{ tool.subtitle }}</p>
+              <h3 class="text-xl font-bold leading-7 text-fg">{{ tool.title }}</h3>
+              <p class="text-base text-fg-muted leading-normal my-0">{{ tool.subtitle }}</p>
             </div>
-            <p class="text-base text-[#222] leading-relaxed my-0">{{ tool.description }}</p>
+            <p class="text-base text-fg leading-relaxed my-0">{{ tool.description }}</p>
           </div>
 
         </div>

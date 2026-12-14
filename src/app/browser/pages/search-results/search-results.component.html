@@ -1,8 +1,8 @@
 <div class="flex flex-col items-start w-full pb-12">
-  <div class="flex flex-col gap-12 items-center justify-center w-full px-8 md:px-32 py-10 bg-[#effbfa]">
+  <div class="flex flex-col gap-12 items-center justify-center w-full px-8 md:px-32 py-10 bg-info-bg">
     <div class="flex flex-col gap-2 items-center w-full">
-      <h1 class="text-[32px] leading-10 font-normal text-[#222] m-0">Search HPO</h1>
-      <p class="text-xl leading-7 text-[#454545] m-0">
+      <h1 class="text-[32px] leading-10 font-normal text-fg m-0">Search HPO</h1>
+      <p class="text-xl leading-7 text-fg-detail m-0">
         Search for phenotypes, diseases or genes, including synonyms
       </p>
     </div>
@@ -19,13 +19,13 @@
   <div class="flex flex-col w-full px-8 md:px-32 pt-10">
     <div class="flex flex-col gap-4 w-full">
       <div class="flex flex-col gap-2 w-full">
-        <h2 class="text-xl font-bold leading-7 text-[#222] m-0">Search Results for "{{ query }}"</h2>
-        <p class="text-xs leading-5 text-[#222] m-0">
+        <h2 class="text-xl font-bold leading-7 text-fg m-0">Search Results for "{{ query }}"</h2>
+        <p class="text-xs leading-5 text-fg m-0">
           Not seeing what you're looking for?
           <a
             href="https://github.com/obophenotype/human-phenotype-ontology/issues/new/choose"
             target="_blank"
-            class="text-[#0177b2] font-semibold underline"
+            class="text-primary font-semibold underline"
           >Contribute a term</a>
         </p>
       </div>
@@ -56,7 +56,7 @@
           </div>
 
           <div class="flex items-center gap-2" [class.invisible]="isLoading">
-            <span class="hidden md:inline text-base text-[#454545]">Sorted by:</span>
+            <span class="hidden md:inline text-base text-fg-detail">Sorted by:</span>
             <!--
               PrimeNG defaults scrollHeight to 200px, which clips this 5-option list at
               roughly 4.2 rows - and macOS overlay scrollbars stay invisible until you
@@ -70,7 +70,7 @@
               optionLabel="label"
               (onChange)="onSortChange()"
               scrollHeight=""
-              styleClass="text-xs font-semibold [--p-select-padding-x:8px] [--p-select-padding-y:6px] max-md:[--p-select-border-color:transparent] max-md:[--p-select-background:transparent] max-md:[--p-select-color:#0177b2] max-md:[--p-select-dropdown-color:#0177b2] max-md:shadow-none md:text-base md:font-normal md:[--p-select-padding-x:12px] md:[--p-select-padding-y:8px]"
+              styleClass="text-xs font-semibold [--p-select-padding-x:8px] [--p-select-padding-y:6px] max-md:[--p-select-border-color:transparent] max-md:[--p-select-background:transparent] max-md:[--p-select-color:var(--p-primary-color)] max-md:[--p-select-dropdown-color:var(--p-primary-color)] max-md:shadow-none md:text-base md:font-normal md:[--p-select-padding-x:12px] md:[--p-select-padding-y:8px]"
             />
           </div>
         </div>
@@ -79,13 +79,13 @@
       <div class="flex flex-col gap-1 w-full">
         @if (isLoading) {
           <div class="py-10 flex justify-center">
-            <p class="text-[var(--p-text-muted-color)]">Loading&hellip;</p>
+            <p class="text-fg-muted">Loading&hellip;</p>
           </div>
         } @else {
           @for (item of pagedItems; track item.id) {
             <app-search-result-card [item]="item" [query]="query" />
           } @empty {
-            <p class="text-base text-[#636363]">No results found for "{{ query }}"</p>
+            <p class="text-base text-fg-muted">No results found for "{{ query }}"</p>
           }
 
           <p-paginator
