@@ -38,10 +38,11 @@
     deleted if you later decline. Features such as the Clinical Clipboard and recently viewed terms store data in your
     browser only and are never sent to us.</p>
 
-  <p class="m-0"><button pButton type="button" [outlined]="true" (click)="consent.reopen()">Cookie settings</button></p>
-
-  <p class="m-0"><a pButton [outlined]="true" target="_blank" rel="noopener" href="https://www.jax.org/privacy-policy">
-    <span>View The Jackson Laboratory privacy policy</span>
-    <i class="pi pi-external-link" aria-hidden="true"></i>
-  </a></p>
+  <div class="flex flex-wrap gap-3">
+    <a pButton [outlined]="true" target="_blank" rel="noopener" href="https://www.jax.org/privacy-policy">
+      <span>View The Jackson Laboratory privacy policy</span>
+      <i class="pi pi-external-link" aria-hidden="true"></i>
+    </a>
+    <button pButton type="button" [outlined]="true" (click)="consent.reopen()">Cookie settings</button>
+  </div>
 </app-content-page>
