@@ -12,7 +12,7 @@ export class VideoSectionComponent {
 
   constructor(sanitizer: DomSanitizer) {
     this.videoUrl = sanitizer.bypassSecurityTrustResourceUrl(
-      'https://www.youtube.com/embed/gjLVph13p6Y'
+      'https://www.youtube-nocookie.com/embed/gjLVph13p6Y'
     );
   }
 }
