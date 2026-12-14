@@ -133,14 +133,14 @@ describe('OnThisPagePanelMenuComponent', () => {
     });
   });
 
-  it('gives the active item a solid teal pill, empty sections included', () => {
+  it('gives the active item a solid primary pill, empty sections included', () => {
     component.activeAnchor = 'loinc-associations';
     fixture.detectChanges();
 
     const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
-    expect(buttons[2].className).toContain('bg-[var(--p-teal-300)]');
-    expect(buttons[0].className).toContain('text-[var(--p-text-color)]');
-    expect(buttons[0].className).not.toContain('bg-[var(--p-teal-300)]');
+    expect(buttons[2].className).toContain('xl:bg-primary');
+    expect(buttons[0].className).toContain('xl:text-fg');
+    expect(buttons[0].className).not.toContain('xl:bg-primary');
   });
 
 });

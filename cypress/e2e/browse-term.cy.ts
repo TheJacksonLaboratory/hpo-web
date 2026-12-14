@@ -202,8 +202,8 @@ describe('Browse term page (shared entity page)', () => {
     // handler is already in the zone. should(callback) retries, which .then()
     // does not - scrolled() is throttled, so it lands after the scroll settles.
     // Asserting the resolved colour rather than the class name also proves the
-    // --p-teal-300 token the active pill uses actually emits from the preset.
-    const ACTIVE_BG = 'rgb(148, 225, 220)';
+    // --p-primary-color token the active pill uses actually emits from the preset.
+    const ACTIVE_BG = 'rgb(1, 119, 178)';
     const expectActive = (matcher: (label: string) => void) =>
       cy.get('app-on-this-page-panel-menu button').should(($b) => {
         const active = [...$b].filter(
@@ -260,7 +260,7 @@ describe('Browse term page (shared entity page)', () => {
     cy.wait(500);
     cy.get('app-on-this-page-panel-menu')
       .contains('button', 'Examples')
-      .should('have.css', 'background-color', 'rgb(148, 225, 220)');
+      .should('have.css', 'background-color', 'rgb(1, 119, 178)');
   });
 
   it('keeps a clicked section highlighted where the page clamps before reaching it', () => {
@@ -271,12 +271,12 @@ describe('Browse term page (shared entity page)', () => {
     cy.wait(500); // long enough for the throttled scroll listener to have run
     cy.get('app-on-this-page-panel-menu')
       .contains('button', 'Publications')
-      .should('have.css', 'background-color', 'rgb(148, 225, 220)');
+      .should('have.css', 'background-color', 'rgb(1, 119, 178)');
 
     // and scrolling releases it
     cy.scrollTo(0, 900);
     cy.get('app-on-this-page-panel-menu')
       .contains('button', 'Publications')
-      .should('not.have.css', 'background-color', 'rgb(148, 225, 220)');
+      .should('not.have.css', 'background-color', 'rgb(1, 119, 178)');
   });
 });

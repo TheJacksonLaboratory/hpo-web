@@ -9,8 +9,8 @@ import { Component, Input } from '@angular/core';
   selector: 'app-content-page',
   standalone: true,
   template: `
-    <section class="w-full max-w-[900px] mx-auto px-6 md:px-12 py-16 md:py-20 flex flex-col gap-6 text-base leading-relaxed text-[#222]">
-      <h1 class="text-4xl font-extrabold text-[#222] m-0">{{ heading }}</h1>
+    <section class="w-full max-w-[900px] mx-auto px-6 md:px-12 py-16 md:py-20 flex flex-col gap-6 text-base leading-relaxed text-fg">
+      <h1 class="text-4xl font-extrabold text-fg m-0">{{ heading }}</h1>
       <ng-content />
     </section>
   `,

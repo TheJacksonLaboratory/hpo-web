@@ -1,5 +1,5 @@
 .app-footer {
-  background-color: #222222;
+  background-color: var(--p-navy-800);
   color: #ffffff;
   font-family: 'Source Sans 3', 'Source Sans Pro', sans-serif;
 }

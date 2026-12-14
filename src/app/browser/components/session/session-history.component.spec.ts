@@ -100,12 +100,11 @@ describe('SessionHistoryComponent', () => {
 
   it('shows a type icon on each step', () => {
     const el = render(trailOf(hypertension, ptbp1, diabetes));
-    const icons = Array.from(el.querySelectorAll(`${VISIBLE_ROW} li > a > i, ${VISIBLE_ROW} li > [aria-current] > i`)).map(
-      (i) => i.className,
-    );
+    const icons = Array.from(
+      el.querySelectorAll(`${VISIBLE_ROW} li > a > app-entity-icon svg, ${VISIBLE_ROW} li > [aria-current] > app-entity-icon svg`),
+    ).map((svg) => svg.getAttribute('data-icon'));
 
-    expect(icons.length).toBe(3);
-    expect(new Set(icons).size).toBe(3);
+    expect(icons).toEqual(['bullseye', 'dna', 'stethoscope']);
   });
 
   it('does not wrap the visible steps', () => {
@@ -176,7 +175,15 @@ describe('SessionHistoryComponent', () => {
 
     const items = fixture.componentInstance.menuItems();
     expect(items.map((item) => item.label)).toEqual(['Hypertension', 'PTBP1', 'Diabetes', 'Labile Hypertension', 'Hypertension', 'PTBP1']);
-    expect(items.slice(0, 3).map((item) => item.icon)).toEqual(['pi pi-bullseye', 'pi pi-share-alt', 'pi pi-wave-pulse']);
+    expect(items.slice(0, 3).map((item) => item.state?.['entityType'])).toEqual([
+      EntityType.PHENOTYPE,
+      EntityType.GENE,
+      EntityType.DISEASE,
+    ]);
+    const icons = Array.from(document.querySelectorAll('.p-menu-item app-entity-icon svg')).map((svg) =>
+      svg.getAttribute('data-icon'),
+    );
+    expect(icons.slice(0, 3)).toEqual(['bullseye', 'dna', 'stethoscope']);
   });
 
   it('choosing a step from a menu goes to its index in the trail', () => {

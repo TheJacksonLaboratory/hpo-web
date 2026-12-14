@@ -1,20 +1,20 @@
 <section class="mx-auto flex w-full max-w-3xl flex-col items-center gap-8 px-4 py-12 md:py-20 text-center">
-  <div class="flex h-14 w-14 items-center justify-center rounded-full bg-[#222] text-white">
+  <div class="flex h-14 w-14 items-center justify-center rounded-full bg-fg text-white">
     <i [class]="unavailable ? 'pi pi-cloud' : 'pi pi-search'" class="text-2xl" aria-hidden="true"></i>
   </div>
 
   <div class="flex flex-col gap-2">
     @if (unavailable) {
       <h1 class="m-0 text-3xl font-semibold">This {{ entityNoun }} is temporarily unavailable</h1>
-      <p class="m-0 text-lg text-[#636363]">
+      <p class="m-0 text-lg text-fg-muted">
         We couldn't load <strong>{{ entityError?.id }}</strong> right now. Please try again in a moment.
       </p>
     } @else if (entityError) {
       <h1 class="m-0 text-3xl font-semibold">We couldn't find {{ entityNoun }} {{ entityError.id }}</h1>
-      <p class="m-0 text-lg text-[#636363]">Check the ID, or pick one of the matches below.</p>
+      <p class="m-0 text-lg text-fg-muted">Check the ID, or pick one of the matches below.</p>
     } @else {
       <h1 class="m-0 text-3xl font-semibold">Page not found</h1>
-      <p class="m-0 text-lg text-[#636363]">This link may be out of date. Try searching for what you need.</p>
+      <p class="m-0 text-lg text-fg-muted">This link may be out of date. Try searching for what you need.</p>
     }
   </div>
 
@@ -54,7 +54,7 @@
         <span>Tell us about this link</span>
       </a>
     </div>
-    <a [href]="issueUrl" target="_blank" rel="noopener" class="text-sm text-[#0177b2] underline">
+    <a [href]="issueUrl" target="_blank" rel="noopener" class="text-sm text-primary underline">
       Or report it on GitHub
     </a>
   </div>
