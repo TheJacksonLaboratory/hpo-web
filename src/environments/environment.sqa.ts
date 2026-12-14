@@ -14,9 +14,7 @@ export const environment = {
   ONTOLOGY_NETWORK_ANNOTATION_API: ONTOLOGY_API_ANNOTATION_BASE_URL + 'network/annotation/',
   ONTOLOGY_NETWORK_SEARCH_API: ONTOLOGY_API_ANNOTATION_BASE_URL + 'network/search/',
   // Analytics
-  HPO_GOOGLE_ANALYTICS_TRACKING_ID: '',
-  HPO_GOOGLE_ANALYTICS_TEST_TRACKING_ID: '',
-  HPO_ENABLE_GA_TEST: false,
+  HPO_GA_MEASUREMENT_ID: '',
   // Monarch external disease definition URL
   HPO_MONARCH_DISEASE_URL: 'https://api.monarchinitiative.org/api/bioentity/disease/',
   // ENTREZ external URL
