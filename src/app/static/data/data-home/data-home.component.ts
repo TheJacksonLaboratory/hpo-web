@@ -29,9 +29,9 @@ export class DataHomeComponent implements OnInit {
   readonly annotationsInfoUrl = environment.HPO_ANNOTATIONS_INFO_URL;
 
   readonly ontologyFiles: DataFile[] = [
+    { name: 'hp.json', description: 'JSON format for use in code and OBO Graph tooling', url: `${environment.ONTO_RELEASE_NO_EXT}.json` },
     { name: 'hp.obo', description: 'OBO flat file format, widely supported by ontology editing tools', url: `${environment.ONTO_RELEASE_NO_EXT}.obo` },
     { name: 'hp.owl', description: 'OWL format for semantic web tools and reasoners', url: `${environment.ONTO_RELEASE_NO_EXT}.owl` },
-    { name: 'hp.json', description: 'JSON format for use in code and OBO Graph tooling', url: `${environment.ONTO_RELEASE_NO_EXT}.json` },
   ];
 
   readonly annotationFiles: DataFile[] = [
