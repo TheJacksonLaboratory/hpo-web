@@ -48,6 +48,15 @@ export class ToolSectionComponent {
         'Seamlessly integrate structured clinical data with high-throughput sequencing results to pinpoint causative mutations. Exomiser filters whole-exome and whole-genome sequencing data through rigorous variant frequency and pathogenicity checks, then ranks the remaining variants based on how well the known functions of the affected genes match the patient\'s specific HPO phenotypic profile.',
       image: 'assets/highlight-images/exomiser.png',
       status: 'coming-soon',
+    },
+    {
+      title: 'Clinical Text Annotator',
+      subtitle: 'Concept Recognition from Free Clinical Text',
+      description:
+        'Turn unstructured clinical notes into structured phenotype data. It scans free text such as clinic letters, case reports, or referral notes, recognizes phenotypic descriptions, and maps them to the corresponding Human Phenotype Ontology (HPO) terms, giving you a ready-made term list for downstream analysis, cohort building, or diagnostic tools.',
+      // TODO(HPO-238): placeholder image; genomiser.png is the only unused asset. Replace with an hpo-cr image.
+      image: 'assets/highlight-images/genomiser.png',
+      status: 'coming-soon',
     }
   ];
 }
