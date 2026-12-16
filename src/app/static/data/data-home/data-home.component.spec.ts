@@ -58,7 +58,14 @@ describe('DataHomeComponent', () => {
     configure();
     fixture.detectChanges();
     expect(component.ontologyFiles.length).toBe(3);
-    expect(component.ontologyFiles.map((f) => f.name)).toEqual(['hp.obo', 'hp.owl', 'hp.json']);
+    expect(component.ontologyFiles.map((f) => f.name)).toEqual(['hp.json', 'hp.obo', 'hp.owl']);
+  });
+
+  it('lists hp.json as the first download on the default (ontology) tab', () => {
+    configure();
+    fixture.detectChanges();
+    const firstDownload: HTMLElement | null = fixture.nativeElement.querySelector('a[href] h3');
+    expect(firstDownload?.textContent?.trim()).toBe('hp.json');
   });
 
   it('renders a row for every annotation file, including the primary phenotype.hpoa file', () => {
