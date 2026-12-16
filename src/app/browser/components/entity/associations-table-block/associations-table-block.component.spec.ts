@@ -14,6 +14,7 @@ import { AssociationsTableBlockComponent } from './associations-table-block.comp
       [networkError]="networkError"
       [emptyCtaLink]="emptyCtaLink"
       [description]="description"
+      [paginated]="paginated"
     >
       <ng-template #headerCells>
         <th>Id</th>
@@ -32,6 +33,7 @@ class HostComponent {
   networkError = false;
   emptyCtaLink?: string;
   description?: string;
+  paginated = true;
 }
 
 describe('AssociationsTableBlockComponent', () => {
@@ -114,6 +116,27 @@ describe('AssociationsTableBlockComponent', () => {
     ];
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Disease Associations (2)');
+  });
+
+  describe('pagination', () => {
+    const manyRows = Array.from({ length: 25 }, (_, i) => ({ id: `OMIM:${100100 + i}`, name: `Test disease ${i}` }));
+
+    it('paginates by default, showing one page of rows', () => {
+      fixture.componentInstance.value = manyRows;
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('p-paginator')).not.toBeNull();
+      expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(10);
+    });
+
+    it('renders every row and no paginator when pagination is off', () => {
+      fixture.componentInstance.value = manyRows;
+      fixture.componentInstance.paginated = false;
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('p-paginator')).toBeNull();
+      expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(25);
+    });
   });
 });
 
