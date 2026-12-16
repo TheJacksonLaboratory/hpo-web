@@ -42,11 +42,11 @@ export class ToolSectionComponent {
       status: 'coming-soon',
     },
     {
-      title: 'Exomiser',
-      subtitle: 'Phenotype-Driven Genomic Variant Prioritization & Filtering',
+      title: 'LIRICAL',
+      subtitle: 'Likelihood Ratio Interpretation of Clinical Abnormalities',
       description:
-        'Seamlessly integrate structured clinical data with high-throughput sequencing results to pinpoint causative mutations. Exomiser filters whole-exome and whole-genome sequencing data through rigorous variant frequency and pathogenicity checks, then ranks the remaining variants based on how well the known functions of the affected genes match the patient\'s specific HPO phenotypic profile.',
-      image: 'assets/highlight-images/exomiser.png',
+        'Prioritize candidate diagnoses for a patient with a statistical framework built on likelihood ratios. LIRICAL weighs each of the patient\'s Human Phenotype Ontology (HPO) terms, optionally together with genotype data from a VCF file, to estimate how strongly the observed clinical features support each candidate disease, producing a ranked list of diagnoses that shows how every phenotypic finding contributes to the result.',
+      image: 'assets/highlight-images/genomiser.png',
       status: 'coming-soon',
     }
   ];
