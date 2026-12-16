@@ -54,8 +54,7 @@ export class ToolSectionComponent {
       subtitle: 'Concept Recognition from Free Clinical Text',
       description:
         'Turn unstructured clinical notes into structured phenotype data. It scans free text such as clinic letters, case reports, or referral notes, recognizes phenotypic descriptions, and maps them to the corresponding Human Phenotype Ontology (HPO) terms, giving you a ready-made term list for downstream analysis, cohort building, or diagnostic tools.',
-      // TODO(HPO-238): placeholder image; genomiser.png is the only unused asset. Replace with an hpo-cr image.
-      image: 'assets/highlight-images/genomiser.png',
+      image: 'assets/highlight-images/clinical-text-annotator.png',
       status: 'coming-soon',
     }
   ];
