@@ -48,6 +48,14 @@ export class ToolSectionComponent {
         'Prioritize candidate diagnoses for a patient with a statistical framework built on likelihood ratios. LIRICAL weighs each of the patient\'s Human Phenotype Ontology (HPO) terms, optionally together with genotype data from a VCF file, to estimate how strongly the observed clinical features support each candidate disease, producing a ranked list of diagnoses that shows how every phenotypic finding contributes to the result.',
       image: 'assets/highlight-images/genomiser.png',
       status: 'coming-soon',
+    },
+    {
+      title: 'Clinical Text Annotator',
+      subtitle: 'Concept Recognition from Free Clinical Text',
+      description:
+        'Turn unstructured clinical notes into structured phenotype data. It scans free text such as clinic letters, case reports, or referral notes, recognizes phenotypic descriptions, and maps them to the corresponding Human Phenotype Ontology (HPO) terms, giving you a ready-made term list for downstream analysis, cohort building, or diagnostic tools.',
+      image: 'assets/highlight-images/clinical-text-annotator.png',
+      status: 'coming-soon',
     }
   ];
 }
