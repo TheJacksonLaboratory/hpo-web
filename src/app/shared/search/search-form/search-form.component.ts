@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { Router } from '@angular/router';
-import { Button } from 'primeng/button';
+import { Router, RouterLink } from '@angular/router';
+import { Button, ButtonDirective } from 'primeng/button';
 import { Subject } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { JdsAutocompleteComponent, JdsAutocompleteGroup, JdsAutocompleteItem } from '@jax-data-science/components';
@@ -9,10 +9,16 @@ import { SearchService } from '../service/search.service';
 
 const SUGGESTIONS_PER_CATEGORY = 5;
 
+/** A popular-search shortcut: the text shown and the entity page it links to. */
+export interface PopularSearch {
+  readonly label: string;
+  readonly routerLink: string;
+}
+
 @Component({
   selector: 'app-search-form',
   standalone: true,
-  imports: [Button, JdsAutocompleteComponent],
+  imports: [Button, ButtonDirective, JdsAutocompleteComponent, RouterLink],
   templateUrl: './search-form.component.html',
   styleUrl: './search-form.component.scss',
 })
@@ -28,7 +34,11 @@ export class SearchFormComponent implements OnInit, OnChanges {
 
   searchQuery = '';
   suggestions: JdsAutocompleteGroup[] = [];
-  readonly popularSearches = ['Long Fingers', 'FBN1', 'Marfan Syndrome'];
+  readonly popularSearches: readonly PopularSearch[] = [
+    { label: 'Long Fingers', routerLink: '/term/HP:0100807' },
+    { label: 'FBN1', routerLink: '/gene/NCBIGene:2200' },
+    { label: 'Marfan Syndrome', routerLink: '/disease/OMIM:154700' },
+  ];
 
   // Visual-only stub: no additional-criteria form exists in the design yet.
   additionalCriteriaExpanded = false;
