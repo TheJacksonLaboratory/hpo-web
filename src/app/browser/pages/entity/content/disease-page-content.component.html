@@ -18,8 +18,9 @@
       [networkError]="viewModel.networkError"
       [globalFilterFields]="['id', 'name', 'category']"
       [sortOptions]="phenotypeSortOptions"
-      groupRowsBy="category"
-      [groupOrder]="bodySystemOrder"
+      [groupByOptions]="phenotypeGroupByOptions"
+      [chartable]="true"
+      [exportName]="phenotypeExportName"
       [paginated]="false"
     >
       <ng-template #headerCells>
@@ -29,8 +30,8 @@
         <th>Frequency</th>
         <th>Source(s)</th>
       </ng-template>
-      <ng-template #groupHeaderCells let-row>
-        <td colspan="5" class="font-semibold bg-jslate-700 text-white">{{ row.category }} ({{ row.categoryCount }})</td>
+      <ng-template #groupHeaderCells let-row let-count="count">
+        <td colspan="5">{{ row.group ?? row.category }} ({{ count }})</td>
       </ng-template>
       <ng-template #rowCells let-row>
         <td><a [routerLink]="['/term', row.id]" class="text-primary underline">{{ row.id }}</a></td>

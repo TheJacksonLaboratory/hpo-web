@@ -1,4 +1,4 @@
-import { GroupSummaryEntry } from '../../../pages/entity/association-grouping';
+import { GroupSummaryEntry, groupByLabels, multiLabelNote } from '../../../pages/entity/association-grouping';
 
 /** One choice in an associations table's group-by dropdown. */
 export interface GroupByOption {
@@ -14,4 +14,32 @@ export interface GroupByOption {
   summary?: GroupSummaryEntry[];
   /** Text shown under the toolbar while this option is active. */
   note?: string;
+}
+
+/**
+ * Builds a group-by option that files each row under the labels it carries.
+ *
+ * @param label - Dropdown text of the option.
+ * @param rows - The source rows.
+ * @param labelsOf - Returns the labels of one row.
+ * @param noun - Singular and plural name of the rows, used in the multi-label note.
+ * @param subject - What a row can have several of, used in the multi-label note.
+ * @returns An option grouping on `group`, ordered and charted by the label summary.
+ */
+export function labelledGroupByOption<Row>(
+  label: string,
+  rows: Row[],
+  labelsOf: (row: Row) => string[],
+  noun: { one: string; many: string },
+  subject: string
+): GroupByOption {
+  const grouping = groupByLabels(rows, labelsOf);
+  return {
+    label,
+    rows: grouping.rows,
+    groupField: 'group',
+    groupOrder: grouping.summary.map((entry) => entry.label),
+    summary: grouping.summary,
+    note: multiLabelNote(grouping.multiLabelCount, noun, subject),
+  };
 }
