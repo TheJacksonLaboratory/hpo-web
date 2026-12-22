@@ -462,6 +462,25 @@ describe('AssociationsTableBlockComponent group-by options', () => {
       expect((block.groupByOptions[0].rows as InheritanceRow[]).map((row) => row.id)).toEqual(['AD-1', 'AD-2', 'AR-1']);
     });
 
+  it('restores the grouped order after a sort on a field other than the grouped one', () => {
+    const ranked = [
+      { id: 'AD-1', mode: 'AD', rank: 1 },
+      { id: 'AD-2', mode: 'AD', rank: 1 },
+      { id: 'AR-1', mode: 'AR', rank: 0 },
+    ];
+    block.groupByOptions[0] = { label: 'None', rows: ranked, groupField: 'mode', groupOrder: ['AD', 'AR'] };
+    block.sortOptions = [{ label: 'By rank', field: 'rank', order: 1 }];
+    block.ngOnChanges();
+    fixture.detectChanges();
+    expect(ids()).toEqual(['AD-1', 'AD-2', 'AR-1']);
+
+    pick(block.sortChoices[1]);
+    expect(ids()).toEqual(['AR-1', 'AD-1', 'AD-2']);
+
+    pick(block.sortChoices[0]);
+    expect(ids()).toEqual(['AD-1', 'AD-2', 'AR-1']);
+  });
+
     it('keeps the filter applied after choosing Default', fakeAsync(() => {
       pick(block.sortChoices[1]);
       block.onFilterInput('AD-1');
@@ -500,6 +519,29 @@ describe('AssociationsTableBlockComponent group-by options', () => {
 
       expect(block.view).toBe('chart');
       expect(sortSelect()).toBeNull();
+    });
+  });
+
+  describe('sortRows with a multi-sort request', () => {
+    const rank = (n: number) => ({ id: `r${n}`, mode: n < 2 ? 'AD' : 'AR', rank: n });
+    const sortedBy = (multiSortMeta: { field: string; order: number }[]) => {
+      const data = [rank(1), rank(2), rank(0)];
+      block.sortRows({ data, multiSortMeta });
+      return data.map((row) => row.rank);
+    };
+
+    beforeEach(() => {
+      choose('Inheritance');
+      block.sortField = 'rank';
+    });
+
+    it('orders rows by the entry for the sort field, ignoring the grouped field', () => {
+      expect(sortedBy([{ field: 'mode', order: 1 }, { field: 'rank', order: -1 }])).toEqual([2, 1, 0]);
+      expect(sortedBy([{ field: 'mode', order: 1 }, { field: 'rank', order: 1 }])).toEqual([0, 1, 2]);
+    });
+
+    it('leaves rows unchanged when no entry is for the sort field', () => {
+      expect(sortedBy([{ field: 'mode', order: 1 }])).toEqual([1, 2, 0]);
     });
   });
 
