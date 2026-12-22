@@ -6,9 +6,31 @@ import { AnnotationService } from '../../services/annotation/annotation.service'
 import { OntologyService } from '../../services/ontology/ontology.service';
 import { LanguageService } from '../../services/language/language.service';
 import { GeneService } from '../../services/gene/gene.service';
-import { EntityDataResolverService } from './entity-data.resolvers';
+import { EntityDataResolverService, frequencyValue } from './entity-data.resolvers';
 import { DiseasePageViewModel, GenePageViewModel, TermPageViewModel } from './entity-page.types';
 import { EntityNotFoundError } from '../../../error/not-found-state';
+
+describe('frequencyValue', () => {
+  it.each([
+    ['Obligate', 1],
+    ['Very frequent', 0.895],
+    ['Frequent', 0.545],
+    ['Occasional', 0.17],
+    ['Very rare', 0.025],
+    ['Excluded', 0],
+    ['  very FREQUENT ', 0.895],
+    ['3/4', 0.75],
+    ['0/5', 0],
+    ['50%', 0.5],
+    ['12.5%', 0.125],
+  ])('reads %p as %p', (text, expected) => {
+    expect(frequencyValue(text)).toBeCloseTo(expected, 6);
+  });
+
+  it.each(['', '-', 'n/a', '1/0', 'Sometimes', 'about 50%', 'constructor'])('reads %p as undefined', (text) => {
+    expect(frequencyValue(text)).toBeUndefined();
+  });
+});
 
 describe('EntityDataResolverService', () => {
   let service: EntityDataResolverService;
@@ -460,6 +482,30 @@ describe('EntityDataResolverService', () => {
         expect(vm.phenotypeAssoc[0].onset).toBe('Childhood onset');
         expect(vm.phenotypeAssoc[0].frequency).toBe('Frequent');
         expect(vm.phenotypeAssoc[0].sources).toEqual(['PMID:12345678']);
+      });
+    });
+
+    it('orders rows most frequent first, unknown last, ties in input order', (done) => {
+      annotationService.fromDisease.mockReturnValue(
+        of(
+          association({
+            Growth: [
+              phenotype('HP:1', 'Unknown'),
+              phenotype('HP:2', 'Rare', { frequency: 'Very rare' }),
+              phenotype('HP:3', 'Half a', { frequency: '1/2' }),
+            ],
+            Eye: [
+              phenotype('HP:4', 'Always', { frequency: 'Obligate' }),
+              phenotype('HP:5', 'Half b', { frequency: '50%' }),
+              phenotype('HP:6', 'Also unknown', { frequency: 'Sometimes' }),
+            ],
+          }),
+        ),
+      );
+
+      resolveDisease(done, (vm) => {
+        expect(vm.phenotypeAssoc.map((row) => row.id)).toEqual(['HP:4', 'HP:3', 'HP:5', 'HP:2', 'HP:1', 'HP:6']);
+        expect(vm.phenotypeAssoc.map((row) => row.frequencyValue)).toEqual([1, 0.5, 0.5, 0.025, undefined, undefined]);
       });
     });
 

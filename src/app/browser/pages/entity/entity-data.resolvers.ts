@@ -28,6 +28,35 @@ interface DiseasePhenotypeAnnotation extends SimpleTerm {
 /** Shown in place of an onset or frequency the annotation does not carry. */
 const NO_VALUE = '-';
 
+/** Midpoint proportion of each HPO frequency label, keyed by its lowercase name. */
+const FREQUENCY_LABEL_VALUES: Record<string, number> = {
+  obligate: 1,
+  'very frequent': 0.895,
+  frequent: 0.545,
+  occasional: 0.17,
+  'very rare': 0.025,
+  excluded: 0,
+};
+
+/**
+ * Converts a phenotype frequency to a proportion.
+ *
+ * @param text An HPO frequency label such as `Frequent`, a ratio such as `3/4`, or a percentage such as `50%`.
+ * @returns A proportion from 0 to 1, or `undefined` for any other text, a ratio with a zero denominator, or the `-` placeholder.
+ */
+export function frequencyValue(text: string): number | undefined {
+  const value = text.trim().toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(FREQUENCY_LABEL_VALUES, value)) {
+    return FREQUENCY_LABEL_VALUES[value];
+  }
+  const ratio = /^(\d+)\/(\d+)$/.exec(value);
+  if (ratio) {
+    return Number(ratio[2]) > 0 ? Number(ratio[1]) / Number(ratio[2]) : undefined;
+  }
+  const percent = /^(\d+(?:\.\d+)?)%$/.exec(value);
+  return percent ? Number(percent[1]) / 100 : undefined;
+}
+
 /**
  * Fetches and shapes the data behind each entity page.
  *
@@ -182,7 +211,8 @@ export class EntityDataResolverService {
 
   /**
    * Flattens the API's `{ bodySystem: phenotype[] }` map into one list ordered
-   * by {@link BODY_SYSTEM_ORDER}, which is the order the table groups in.
+   * by {@link frequencyValue} descending, rows without one last, and otherwise
+   * by {@link BODY_SYSTEM_ORDER} then the API's order.
    *
    * @param categories Phenotypes keyed by body-system label.
    * @param diseaseId Used as the provenance when an annotation carries none.
@@ -190,21 +220,27 @@ export class EntityDataResolverService {
   private buildPhenotypeRows(categories: object, diseaseId: string): DiseasePhenotypeRow[] {
     const byCategory = (categories ?? {}) as Record<string, DiseasePhenotypeAnnotation[]>;
 
-    return Object.keys(byCategory)
+    const rows = Object.keys(byCategory)
       .filter((category) => byCategory[category]?.length)
       .sort((a, b) => this.bodySystemRank(a) - this.bodySystemRank(b))
       .flatMap((category) =>
-        byCategory[category].map((phenotype) => ({
-          id: phenotype.id,
-          name: phenotype.name,
-          category,
-          categoryCount: byCategory[category].length,
-          onset: phenotype.metadata?.onset ?? NO_VALUE,
-          frequency: phenotype.metadata?.frequency ?? NO_VALUE,
-          sources: phenotype.metadata?.sources?.length ? phenotype.metadata.sources : [diseaseId],
-          evidence: phenotype.metadata?.evidence ?? [],
-        })),
+        byCategory[category].map((phenotype) => {
+          const frequency = phenotype.metadata?.frequency ?? NO_VALUE;
+          return {
+            id: phenotype.id,
+            name: phenotype.name,
+            category,
+            categoryCount: byCategory[category].length,
+            onset: phenotype.metadata?.onset ?? NO_VALUE,
+            frequency,
+            frequencyValue: frequencyValue(frequency),
+            sources: phenotype.metadata?.sources?.length ? phenotype.metadata.sources : [diseaseId],
+            evidence: phenotype.metadata?.evidence ?? [],
+          };
+        }),
       );
+
+    return rows.sort((a, b) => (b.frequencyValue ?? -1) - (a.frequencyValue ?? -1));
   }
 
   /** Position of a body-system label in {@link BODY_SYSTEM_ORDER}; unknown labels sort last. */

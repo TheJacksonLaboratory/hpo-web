@@ -75,7 +75,8 @@ export class DiseasePageContentComponent {
    *
    * @param viewModel The disease page data whose `phenotypeAssoc` is grouped.
    * @returns `Body system`, charted by phenotype count with each row carrying the `countRank`
-   * of its body system, then `Evidence` when some phenotype has an evidence code.
+   * of its body system; `Evidence` when some phenotype has an evidence code; then `None`, the
+   * flat list in the order given.
    */
   private buildPhenotypeGroupByOptions(viewModel: DiseasePageViewModel): GroupByOption[] {
     const phenotypes = viewModel.phenotypeAssoc;
@@ -102,6 +103,7 @@ export class DiseasePageContentComponent {
         )
       );
     }
+    options.push({ label: 'None', rows: phenotypes });
     return options;
   }
 

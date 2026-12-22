@@ -71,15 +71,15 @@ describe('DiseasePageContentComponent', () => {
       evidence,
     });
 
-    it('offers only Body system when no phenotype carries evidence', () => {
+    it('offers no Evidence when no phenotype carries evidence', () => {
       const { componentInstance } = render();
 
-      expect(componentInstance.phenotypeGroupByOptions.map((o) => o.label)).toEqual(['Body system']);
+      expect(componentInstance.phenotypeGroupByOptions.map((o) => o.label)).toEqual(['Body system', 'None']);
       expect(componentInstance.phenotypeGroupByOptions[0].groupField).toBe('category');
     });
 
     describe('Body system chart and sort', () => {
-      // Growth and Eye tie at 2; the input lists Growth first so only the label tie-break puts Eye ahead.
+      // Eye and Growth tie at 2; Eye sorts first.
       const rows = [
         withEvidence('HP:1', [], 'Growth'),
         withEvidence('HP:2', [], 'Eye'),
@@ -132,11 +132,62 @@ describe('DiseasePageContentComponent', () => {
       });
     });
 
+    describe('None grouping and frequency order', () => {
+      const withFrequency = (id: string, frequencyValue: number | undefined, category: string): DiseasePhenotypeRow => ({
+        ...withEvidence(id, [], category),
+        frequencyValue,
+      });
+      // Already in frequency order, as the resolver supplies them.
+      const ordered = [
+        withFrequency('HP:1', 0.9, 'Growth'),
+        withFrequency('HP:2', 0.5, 'Eye'),
+        withFrequency('HP:3', 0.2, 'Growth'),
+        withFrequency('HP:4', undefined, 'Eye'),
+      ];
+      const names = (root: HTMLElement) =>
+        Array.from(root.querySelectorAll('#phenotype-associations tbody tr:not([data-group])')).map((tr) =>
+          tr.textContent?.match(/Phenotype (HP:\d)/)?.[1]
+        );
+
+      it('offers Body system, Evidence, then None', () => {
+        const { componentInstance } = render([{ ...ordered[0], evidence: ['PCS'] }, ...ordered.slice(1)]);
+
+        expect(componentInstance.phenotypeGroupByOptions.map((o) => o.label)).toEqual(['Body system', 'Evidence', 'None']);
+      });
+
+      it('makes None a flat list with no group field or chart', () => {
+        const none = render(ordered).componentInstance.phenotypeGroupByOptions[1];
+
+        expect(none.groupField).toBeUndefined();
+        expect(none.summary).toBeUndefined();
+        expect(none.rows).toEqual(ordered);
+      });
+
+      it('keeps frequency order inside each body system', () => {
+        const root = render(ordered).nativeElement as HTMLElement;
+
+        expect(names(root)).toEqual(['HP:1', 'HP:3', 'HP:2', 'HP:4']);
+      });
+
+      it('shows the None list in frequency order with no subheaders', () => {
+        const fixture = render(ordered);
+        const block = fixture.debugElement.query(By.directive(AssociationsTableBlockComponent))
+          .componentInstance as AssociationsTableBlockComponent;
+        block.selectedGroupBy = block.groupByOptions.find((o) => o.label === 'None');
+        block.onGroupByChange();
+        fixture.detectChanges();
+        const root = fixture.nativeElement as HTMLElement;
+
+        expect(root.querySelectorAll('[data-group]')).toHaveLength(0);
+        expect(names(root)).toEqual(['HP:1', 'HP:2', 'HP:3', 'HP:4']);
+      });
+    });
+
     it('offers Evidence after Body system and shows Body system by default', () => {
       const fixture = render([withEvidence('HP:1', ['PCS']), withEvidence('HP:2', [], 'Eye')]);
       const root = fixture.nativeElement as HTMLElement;
 
-      expect(fixture.componentInstance.phenotypeGroupByOptions.map((o) => o.label)).toEqual(['Body system', 'Evidence']);
+      expect(fixture.componentInstance.phenotypeGroupByOptions.map((o) => o.label)).toEqual(['Body system', 'Evidence', 'None']);
       expect(Array.from(root.querySelectorAll('[data-group]')).map((el) => el.getAttribute('data-group'))).toEqual([
         'Growth',
         'Eye',
