@@ -15,6 +15,7 @@ describe('DiseasePageContentComponent', () => {
     onset: '-',
     frequency: '-',
     sources: [],
+    evidence: [],
   }));
   const genes = Array.from({ length: 15 }, (_, i) => ({ id: `NCBIGene:${i + 1}`, name: `GENE${i}` }));
 

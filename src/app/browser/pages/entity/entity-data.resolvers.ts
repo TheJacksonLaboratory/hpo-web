@@ -22,7 +22,7 @@ export const BODY_SYSTEM_ORDER = [
 
 /** A phenotype as the disease annotation API returns it, with its optional curation metadata. */
 interface DiseasePhenotypeAnnotation extends SimpleTerm {
-  metadata?: { onset?: string; frequency?: string; sources?: string[] };
+  metadata?: { onset?: string; frequency?: string; sources?: string[]; evidence?: string[] };
 }
 
 /** Shown in place of an onset or frequency the annotation does not carry. */
@@ -202,6 +202,7 @@ export class EntityDataResolverService {
           onset: phenotype.metadata?.onset ?? NO_VALUE,
           frequency: phenotype.metadata?.frequency ?? NO_VALUE,
           sources: phenotype.metadata?.sources?.length ? phenotype.metadata.sources : [diseaseId],
+          evidence: phenotype.metadata?.evidence ?? [],
         })),
       );
   }
