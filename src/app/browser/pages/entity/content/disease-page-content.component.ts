@@ -64,9 +64,8 @@ export class DiseasePageContentComponent {
   };
 
   /**
-   * "Sort by" options offered above the phenotype table. Every option sorts on
-   * the grouped field, since sorting by anything else splits a body system into
-   * several groups.
+   * "Sort by" options offered above the phenotype table while Body system is
+   * selected.
    */
   readonly phenotypeSortOptions: SortOption[] = [
     { label: 'Body System (A-Z)', field: 'category', order: 1 },
