@@ -1,0 +1,25 @@
+@let visible = expanded ? sources : sources.slice(0, max);
+@let hidden = sources.length - visible.length;
+@for (source of visible; track $index) {
+  <a
+    #link
+    [href]="source.href"
+    target="_blank"
+    rel="noopener"
+    class="text-primary underline inline-flex items-center gap-1"
+  >
+    {{ source.label }}<i class="pi pi-external-link !text-xs" aria-hidden="true"></i>
+  </a>
+  @if (!$last || hidden > 0) {
+    {{ ' ' }}
+  }
+}
+@if (hidden > 0) {
+  <button
+    type="button"
+    class="text-primary underline cursor-pointer rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+    (click)="expand()"
+  >
+    +{{ hidden }} more
+  </button>
+}

@@ -38,15 +38,7 @@
         <td>{{ row.name }}</td>
         <td>{{ row.onset }}</td>
         <td>{{ row.frequency }}</td>
-        <td>
-          @for (source of phenotypeSources(row); track source.href) {
-            <div>
-              <a [href]="source.href" target="_blank" class="text-primary underline inline-flex items-center gap-1">
-                {{ source.label }} <i class="pi pi-external-link text-xs"></i>
-              </a>
-            </div>
-          }
-        </td>
+        <td><app-sources-cell [sources]="phenotypeSources(row)" /></td>
       </ng-template>
     </app-associations-table-block>
 

@@ -4,17 +4,10 @@ import { UtilityService } from '../../../../shared/utility/utility.service';
 import { AssociationsTableBlockComponent, SortOption } from '../../../components/entity/associations-table-block/associations-table-block.component';
 import { GroupByOption, labelledGroupByOption } from '../../../components/entity/associations-table-block/group-by-option';
 import { IdBadgeComponent } from '../../../components/entity/id-badge/id-badge.component';
+import { PhenotypeSource, SourcesCellComponent } from '../../../components/entity/sources-cell/sources-cell.component';
 import { evidenceLabel, fileNameSlug } from '../association-grouping';
 import { BODY_SYSTEM_ORDER } from '../entity-data.resolvers';
 import { DiseasePageViewModel, DiseasePhenotypeRow } from '../entity-page.types';
-
-/** Label and link style for one provenance entry in a phenotype's Source(s) cell. */
-interface PhenotypeSource {
-  /** Text shown in the cell, e.g. `PubMed` or `OMIM`. */
-  label: string;
-  /** Where the entry links to. */
-  href: string;
-}
 
 /**
  * The disease page's content column: the disease header followed by its
@@ -26,7 +19,7 @@ interface PhenotypeSource {
 @Component({
   selector: 'app-disease-page-content',
   standalone: true,
-  imports: [RouterLink, AssociationsTableBlockComponent, IdBadgeComponent],
+  imports: [RouterLink, AssociationsTableBlockComponent, IdBadgeComponent, SourcesCellComponent],
   templateUrl: './disease-page-content.component.html',
 })
 export class DiseasePageContentComponent {

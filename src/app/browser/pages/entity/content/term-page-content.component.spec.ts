@@ -111,4 +111,18 @@ describe('TermPageContentComponent', () => {
     expect(root.querySelectorAll('#disease-associations tbody tr').length).toBe(2);
     expect(root.querySelector('#disease-associations [data-group]')).toBeNull();
   });
+
+  it('maps a medical action to PMID-labelled links and drops non-PMID sources', () => {
+    const { componentInstance } = render([]);
+    const utility = componentInstance.utilityService as unknown as Record<string, unknown>;
+    utility['isTermIdExpected'] = (source: string) => source.startsWith('PMID:');
+    utility['getExternalTermIdUrlFromId'] = (id: string) => `https://pubmed.example/${id}`;
+
+    const sources = componentInstance.medicalActionSources({ id: 'MAXO:1', name: 'M', relations: [], sources: ['PMID:1', 'OMIM:2', 'PMID:3'] } as never);
+
+    expect(sources).toEqual([
+      { label: 'PMID:1', href: 'https://pubmed.example/PMID:1' },
+      { label: 'PMID:3', href: 'https://pubmed.example/PMID:3' },
+    ]);
+  });
 });
