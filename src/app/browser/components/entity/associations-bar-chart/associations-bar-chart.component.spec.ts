@@ -10,11 +10,12 @@ interface MockChartInstance {
       onClick: (event: unknown, elements: { index: number }[]) => void;
       onHover: (event: unknown, elements: { index: number }[], chart: { canvas: HTMLCanvasElement }) => void;
       plugins: { legend: { display: boolean } };
-      scales: { x: { grid: { display: boolean } }; y: { grid: { display: boolean } } };
+      scales: { x: { max: number; grid: { display: boolean } }; y: { grid: { display: boolean } } };
     };
     plugins: { afterDatasetsDraw: (chart: unknown) => void }[];
   };
   data: { labels: string[]; datasets: { data: number[] }[] };
+  options: { scales: { x: { max: number } } };
   toBase64Image: jest.Mock;
   destroy: jest.Mock;
   update: jest.Mock;
@@ -27,6 +28,7 @@ jest.mock('chart.js', () => {
     static register = jest.fn();
     static defaults = { font: { size: 12, family: 'Helvetica' } };
     data: MockChartInstance['data'];
+    options: MockChartInstance['options'];
     toBase64Image = jest.fn(() => 'data:image/png;base64,AAAA');
     destroy = jest.fn();
     update = jest.fn();
@@ -36,6 +38,7 @@ jest.mock('chart.js', () => {
       public config: MockChartInstance['config'],
     ) {
       this.data = config.data;
+      this.options = config.options;
       mockCreated.push(this);
     }
   }
@@ -76,6 +79,10 @@ describe('AssociationsBarChartComponent', () => {
     expect(config.data.datasets[1].data).toEqual([3, 3, 3]);
   });
 
+  it('pins the x scale to the largest count', () => {
+    expect(mockCreated[0].config.options.scales.x.max).toBe(3);
+  });
+
   it('hides the legend and gridlines', () => {
     const { options } = mockCreated[0].config;
     expect(options.plugins.legend.display).toBe(false);
@@ -92,6 +99,7 @@ describe('AssociationsBarChartComponent', () => {
     component.ngOnChanges();
     expect(mockCreated[0].data.labels).toEqual(['AD']);
     expect(mockCreated[0].data.datasets[0].data).toEqual([5]);
+    expect(mockCreated[0].options.scales.x.max).toBe(5);
     expect(mockCreated[0].update).toHaveBeenCalled();
   });
 

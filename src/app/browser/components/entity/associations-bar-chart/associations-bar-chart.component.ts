@@ -65,6 +65,7 @@ export class AssociationsBarChartComponent implements AfterViewInit, OnChanges, 
     this.chart.data.labels = this.data.map((entry) => entry.label);
     this.chart.data.datasets[0].data = this.data.map((entry) => entry.count);
     this.chart.data.datasets[1].data = this.trackValues();
+    this.chart.options.scales.x.max = this.maxCount();
     this.chart.update();
   }
 
@@ -106,8 +107,12 @@ export class AssociationsBarChartComponent implements AfterViewInit, OnChanges, 
     }
   }
 
+  private maxCount(): number {
+    return Math.max(0, ...this.data.map((entry) => entry.count));
+  }
+
   private trackValues(): number[] {
-    const max = Math.max(0, ...this.data.map((entry) => entry.count));
+    const max = this.maxCount();
     return this.data.map(() => max);
   }
 
@@ -177,7 +182,7 @@ export class AssociationsBarChartComponent implements AfterViewInit, OnChanges, 
           }
         },
         scales: {
-          x: { display: false, min: 0, grid: { display: false } },
+          x: { display: false, min: 0, max: this.maxCount(), grid: { display: false } },
           y: { grid: { display: false }, border: { display: false }, ticks: { color: barColor } },
         },
         plugins: {
