@@ -1,4 +1,4 @@
-import { Component, ContentChild, Input, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ContentChild, ElementRef, Input, OnChanges, TemplateRef, ViewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Table, TableModule } from 'primeng/table';
@@ -8,7 +8,10 @@ import { InputIcon } from 'primeng/inputicon';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Skeleton } from 'primeng/skeleton';
+import { AssociationsBarChartComponent } from '../associations-bar-chart/associations-bar-chart.component';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
+import { GroupSummaryEntry } from '../../../pages/entity/association-grouping';
+import { GroupByOption } from './group-by-option';
 
 /** One entry in an associations table's "Sort by" dropdown. */
 export interface SortOption {
@@ -69,10 +72,10 @@ export interface SortOption {
 @Component({
   selector: 'app-associations-table-block',
   standalone: true,
-  imports: [NgTemplateOutlet, FormsModule, TableModule, PrimeTemplate, IconField, InputIcon, InputText, Select, Skeleton, EmptyStateComponent],
+  imports: [NgTemplateOutlet, FormsModule, TableModule, PrimeTemplate, IconField, InputIcon, InputText, Select, Skeleton, EmptyStateComponent, AssociationsBarChartComponent],
   templateUrl: './associations-table-block.component.html',
 })
-export class AssociationsTableBlockComponent {
+export class AssociationsTableBlockComponent implements OnChanges {
   /**
    * DOM id for this section, used as the scroll target by the "On this page"
    * panel menu. Must match the `anchor` of the corresponding
@@ -137,6 +140,26 @@ export class AssociationsTableBlockComponent {
    */
   @Input() groupOrder?: string[];
 
+  /**
+   * Choices for the "Group by" dropdown. The first option is selected by
+   * default. While set, the selected option supplies the rows and grouping, and
+   * {@link value}, {@link groupRowsBy} and {@link groupOrder} no longer apply to
+   * the table.
+   */
+  @Input() groupByOptions?: GroupByOption[];
+
+  /**
+   * Whether to offer the Table/Chart toggle. The toggle shows only while the
+   * selected group-by option has a non-empty `summary`.
+   */
+  @Input() chartable = false;
+
+  /** Number shown in the heading. Defaults to the length of {@link value}. */
+  @Input() count?: number;
+
+  /** File name stem for the chart's PNG and CSV downloads. */
+  @Input() exportName?: string;
+
   /** Projected `<th>` cells for the header row. See the class example. */
   @ContentChild('headerCells', { read: TemplateRef }) headerCellsTpl: TemplateRef<unknown>;
 
@@ -152,14 +175,77 @@ export class AssociationsTableBlockComponent {
   /** The underlying PrimeNG table, used to drive global filtering. */
   @ViewChild('dt') table: Table;
 
-  /** Currently chosen sort option, or undefined while the table is unsorted. */
-  selectedSort?: SortOption;
+  /** Entry that clears the sort, listed first in the "Sort by" dropdown. Its `field` is empty. */
+  readonly defaultSort: SortOption = { label: 'Default', field: '', order: 1 };
+
+  /** Entries of the "Sort by" dropdown: {@link defaultSort} followed by {@link sortOptions}. */
+  sortChoices: SortOption[] = [this.defaultSort];
+
+  /**
+   * Copy of {@link activeRows} bound to the table, which sorts it in place. A fresh
+   * copy restores the order of the source rows.
+   */
+  tableRows: unknown[] = [];
+
+  /** Currently chosen sort option; {@link defaultSort} while the table is unsorted. */
+  selectedSort: SortOption = this.defaultSort;
 
   /** Row property the table is sorted on, mirrored from {@link selectedSort}. */
   sortField?: string;
 
   /** Sort direction the table is sorted in, mirrored from {@link selectedSort}. */
   sortOrder: 1 | -1 = 1;
+
+  /** Currently chosen group-by option, or undefined without {@link groupByOptions}. */
+  selectedGroupBy?: GroupByOption;
+
+  /** Whether the rows show as a table or as the chart. */
+  view: 'table' | 'chart' = 'table';
+
+  /** Buttons of the Table/Chart toggle. */
+  readonly viewOptions: { view: 'table' | 'chart'; label: string; icon: string }[] = [
+    { view: 'table', label: 'Table view', icon: 'pi pi-table' },
+    { view: 'chart', label: 'Chart view', icon: 'pi pi-chart-bar' },
+  ];
+
+  constructor(private host: ElementRef<HTMLElement>) {}
+
+  /**
+   * Keeps {@link selectedGroupBy} pointing at a current option: the option with
+   * the same label when one exists, otherwise the first option. Rebuilds
+   * {@link sortChoices} and {@link tableRows}. Returns to the table view when the
+   * chart has no data to show.
+   */
+  ngOnChanges(): void {
+    this.sortChoices = [this.defaultSort, ...(this.sortOptions ?? [])];
+    this.selectedGroupBy = this.groupByOptions?.length
+      ? (this.groupByOptions.find((option) => option.label === this.selectedGroupBy?.label) ?? this.groupByOptions[0])
+      : undefined;
+    this.tableRows = [...this.activeRows];
+    if (!this.activeSummary) {
+      this.view = 'table';
+    }
+  }
+
+  /** Rows the table shows: the selected option's rows, else {@link value}. */
+  get activeRows(): unknown[] {
+    return this.selectedGroupBy?.rows ?? this.value;
+  }
+
+  /** Row property the table groups on, from the selected option, else {@link groupRowsBy}. */
+  get activeGroupField(): string | undefined {
+    return this.selectedGroupBy ? this.selectedGroupBy.groupField : this.groupRowsBy;
+  }
+
+  /** Explicit group order, from the selected option, else {@link groupOrder}. */
+  get activeGroupOrder(): string[] | undefined {
+    return this.selectedGroupBy ? this.selectedGroupBy.groupOrder : this.groupOrder;
+  }
+
+  /** The selected option's chart data, or undefined when it has none or it is empty. */
+  get activeSummary(): GroupSummaryEntry[] | undefined {
+    return this.selectedGroupBy?.summary?.length ? this.selectedGroupBy.summary : undefined;
+  }
 
   /**
    * Applies the filter box's text as a "contains" match across
@@ -171,19 +257,59 @@ export class AssociationsTableBlockComponent {
     this.table?.filterGlobal(value, 'contains');
   }
 
-  /** Pushes the chosen {@link selectedSort} into the table's sort bindings. */
+  /**
+   * Pushes the chosen {@link selectedSort} into the table's sort bindings and hands
+   * the table a fresh copy of the source rows. Choosing {@link defaultSort} clears
+   * the sort and so restores the source row order.
+   */
   onSortChange(): void {
-    this.sortField = this.selectedSort?.field;
+    this.sortField = this.selectedSort?.field || undefined;
     this.sortOrder = this.selectedSort?.order ?? 1;
+    this.tableRows = [...this.activeRows];
+  }
+
+  /** Clears the sort, reloads {@link tableRows} and returns to the table view after the group-by option changes. */
+  onGroupByChange(): void {
+    this.selectedSort = this.defaultSort;
+    this.sortField = undefined;
+    this.sortOrder = 1;
+    this.tableRows = [...this.activeRows];
+    this.view = 'table';
+  }
+
+  /**
+   * Counts the rows in the group with the given label among the rows the table
+   * currently shows, so the count follows the filter box.
+   *
+   * @param label Value of the grouped property.
+   * @returns Number of shown rows in that group.
+   */
+  groupCount(label: string): number {
+    const rows = (this.table?.filteredValue ?? this.activeRows) as Record<string, unknown>[];
+    return rows.filter((row) => row[this.activeGroupField] === label).length;
+  }
+
+  /**
+   * Switches to the table view and scrolls the subheader of the given group
+   * into view. Does nothing further when that group is not rendered.
+   *
+   * @param label Value of the grouped property, as emitted by the chart.
+   */
+  onBarSelect(label: string): void {
+    this.view = 'table';
+    setTimeout(() => {
+      const subheaders = Array.from(this.host.nativeElement.querySelectorAll('[data-group]'));
+      subheaders.find((el) => el.getAttribute('data-group') === label)?.scrollIntoView({ behavior: 'smooth' });
+    });
   }
 
   /** Whether the table hands sorting back to {@link sortRows}. */
   get usesGroupOrder(): boolean {
-    return !!this.groupOrder?.length;
+    return !!this.activeGroupOrder?.length;
   }
 
   /**
-   * Sorts rows by {@link groupOrder} while no sort option is chosen, and by the
+   * Sorts rows by {@link activeGroupOrder} while no sort option is chosen, and by the
    * chosen field otherwise.
    *
    * @param event The table's sort request, carrying the rows to order in place.
@@ -195,8 +321,8 @@ export class AssociationsTableBlockComponent {
       if (!byGroupOrder) {
         return value as string | number;
       }
-      const index = this.groupOrder.indexOf(value as string);
-      return index === -1 ? this.groupOrder.length : index;
+      const index = this.activeGroupOrder.indexOf(value as string);
+      return index === -1 ? this.activeGroupOrder.length : index;
     };
 
     event.data?.sort((a, b) => {

@@ -43,7 +43,7 @@ describe('DiseasePageContentComponent', () => {
 
   /** Body rows of one section's table, group subheaders excluded. */
   function dataRows(root: HTMLElement, anchorId: string): NodeListOf<Element> {
-    return root.querySelectorAll(`#${anchorId} tbody tr:not(.bg-jslate-700)`);
+    return root.querySelectorAll(`#${anchorId} tbody tr:not([data-group])`);
   }
 
   it('lists every phenotype (HP term) with no paginator (HPO-239)', () => {

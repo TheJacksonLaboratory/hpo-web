@@ -1,7 +1,7 @@
 <section [id]="anchorId" class="scroll-mt-8 flex flex-col gap-4">
   <div class="flex flex-col gap-2 pb-2">
     <h2 class="text-xl leading-7 sm:text-2xl sm:leading-8 font-bold capitalize text-fg my-0">
-      {{ title }} <span class="font-normal">({{ value.length }})</span>
+      {{ title }} <span class="font-normal">({{ count ?? value.length }})</span>
     </h2>
     @if (description) {
       <p class="text-base leading-7 text-fg-muted my-0">{{ description }}</p>
@@ -23,66 +23,115 @@
         class="underline"
       >Please report this issue.</a>
     </p>
-  } @else if (!value.length) {
+  } @else if (!activeRows.length) {
     <app-empty-state [ctaHref]="emptyCtaLink" />
   } @else {
     <div class="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-      @if (sortOptions?.length) {
-        <p-select
-          [options]="sortOptions"
-          optionLabel="label"
-          [(ngModel)]="selectedSort"
-          (onChange)="onSortChange()"
-          placeholder="Sort by"
-          styleClass="w-full sm:w-[240px]"
-        />
+      @if (groupByOptions?.length || sortOptions?.length) {
+        <div class="flex flex-col gap-2 sm:flex-row">
+          @if (groupByOptions?.length) {
+            <p-select
+              [options]="groupByOptions"
+              optionLabel="label"
+              [(ngModel)]="selectedGroupBy"
+              (onChange)="onGroupByChange()"
+              placeholder="Group by"
+              ariaLabel="Group by"
+              styleClass="w-full sm:w-[240px]"
+            >
+              <ng-template #selectedItem let-option>Group by: {{ option.label }}</ng-template>
+            </p-select>
+          }
+          @if (sortOptions?.length) {
+            <p-select
+              [options]="sortChoices"
+              optionLabel="label"
+              [(ngModel)]="selectedSort"
+              (onChange)="onSortChange()"
+              placeholder="Sort by"
+              styleClass="w-full sm:w-[240px]"
+            >
+              <ng-template #selectedItem let-option>Sort by: {{ option.label }}</ng-template>
+            </p-select>
+          }
+        </div>
       } @else {
         <span class="hidden sm:block"></span>
       }
-      @if (filterable) {
-        <p-iconfield class="w-full sm:w-auto">
-          <p-inputicon class="pi pi-search" />
-          <input pInputText type="text" class="w-full" placeholder="Filter terms" (input)="onFilterInput($any($event.target).value)" />
-        </p-iconfield>
-      }
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        @if (chartable && activeSummary) {
+          <div role="group" aria-label="View" class="inline-flex self-start sm:self-stretch overflow-hidden rounded border border-content-border">
+            @for (option of viewOptions; track option.view) {
+              <button
+                type="button"
+                class="flex items-center px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                [class]="view === option.view ? 'bg-jslate-700 text-white' : 'text-fg hover:bg-content-hover'"
+                [attr.aria-pressed]="view === option.view"
+                [attr.aria-label]="option.label"
+                (click)="view = option.view"
+              >
+                <i [class]="option.icon"></i>
+              </button>
+            }
+          </div>
+        }
+        @if (filterable) {
+          <p-iconfield class="w-full sm:w-[240px]" [style.display]="view === 'chart' ? 'none' : null">
+            <p-inputicon class="pi pi-search" />
+            <input pInputText type="text" class="w-full h-[2.375rem]" placeholder="Filter terms" (input)="onFilterInput($any($event.target).value)" />
+          </p-iconfield>
+        }
+      </div>
     </div>
 
-    <p-table
-      #dt
-      [value]="value"
-      [scrollable]="true"
-      scrollDirection="horizontal"
-      [tableStyle]="{ 'min-width': '28.75rem' }"
-      [paginator]="paginated"
-      [rows]="10"
-      [rowsPerPageOptions]="[10, 20, 50]"
-      [globalFilterFields]="globalFilterFields"
-      [sortField]="sortField"
-      [sortOrder]="sortOrder"
-      [rowGroupMode]="groupRowsBy ? 'subheader' : undefined"
-      [groupRowsBy]="groupRowsBy"
-      [customSort]="usesGroupOrder"
-      (sortFunction)="sortRows($any($event))"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
-    >
-      <ng-template pTemplate="header">
-        <tr>
-          <ng-container *ngTemplateOutlet="headerCellsTpl"></ng-container>
-        </tr>
-      </ng-template>
-      @if (groupRowsBy && groupHeaderCellsTpl) {
-        <ng-template pTemplate="groupheader" let-row>
-          <tr class="bg-jslate-700 text-white">
-            <ng-container *ngTemplateOutlet="groupHeaderCellsTpl; context: { $implicit: row, row: row }"></ng-container>
+    @if (selectedGroupBy?.note) {
+      <p class="text-sm leading-6 text-fg-muted my-0">{{ selectedGroupBy.note }}</p>
+    }
+
+    @if (view === 'chart' && activeSummary) {
+      <app-associations-bar-chart [data]="activeSummary" [exportName]="exportName" (barSelect)="onBarSelect($event)" />
+    }
+
+    <div [hidden]="view === 'chart'">
+      <p-table
+        #dt
+        [value]="tableRows"
+        [scrollable]="true"
+        scrollDirection="horizontal"
+        [tableStyle]="{ 'min-width': '28.75rem' }"
+        [paginator]="paginated && !activeGroupField"
+        [rows]="10"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [globalFilterFields]="globalFilterFields"
+        [sortField]="sortField"
+        [sortOrder]="sortOrder"
+        [rowGroupMode]="activeGroupField ? 'subheader' : undefined"
+        [groupRowsBy]="activeGroupField"
+        [customSort]="usesGroupOrder"
+        (sortFunction)="sortRows($any($event))"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords}"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <ng-container *ngTemplateOutlet="headerCellsTpl"></ng-container>
           </tr>
         </ng-template>
-      }
-      <ng-template pTemplate="body" let-row>
-        <tr>
-          <ng-container *ngTemplateOutlet="rowCellsTpl; context: { $implicit: row, row: row }"></ng-container>
-        </tr>
-      </ng-template>
-    </p-table>
+        @if (groupHeaderCellsTpl) {
+          <ng-template pTemplate="groupheader" let-row>
+            <tr class="[&>td]:bg-jslate-700 [&>td]:text-white [&>td]:font-semibold" [attr.data-group]="row[activeGroupField]">
+              <ng-container
+                *ngTemplateOutlet="groupHeaderCellsTpl; context: { $implicit: row, row: row, count: groupCount(row[activeGroupField]) }"
+              ></ng-container>
+            </tr>
+          </ng-template>
+        }
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <ng-container *ngTemplateOutlet="rowCellsTpl; context: { $implicit: row, row: row }"></ng-container>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
   }
 </section>

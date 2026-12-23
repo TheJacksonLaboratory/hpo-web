@@ -1,6 +1,24 @@
-import { Component } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssociationsTableBlockComponent } from './associations-table-block.component';
+import { Component, EventEmitter } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { AssociationsTableBlockComponent, SortOption } from './associations-table-block.component';
+import { GroupByOption } from './group-by-option';
+
+jest.mock('../associations-bar-chart/associations-bar-chart.component', () => {
+  const { Component, EventEmitter, Input, Output } = jest.requireActual('@angular/core');
+  class AssociationsBarChartComponent {
+    data: unknown;
+    exportName: unknown;
+    barSelect = new EventEmitter();
+  }
+  Component({ selector: 'app-associations-bar-chart', standalone: true, template: '<canvas></canvas>' })(
+    AssociationsBarChartComponent,
+  );
+  Input()(AssociationsBarChartComponent.prototype, 'data');
+  Input()(AssociationsBarChartComponent.prototype, 'exportName');
+  Output()(AssociationsBarChartComponent.prototype, 'barSelect');
+  return { AssociationsBarChartComponent };
+});
 
 @Component({
   standalone: true,
@@ -257,5 +275,326 @@ describe('AssociationsTableBlockComponent grouping', () => {
 
     expect(fixture.nativeElement.querySelectorAll('tbody td[colspan]')).toHaveLength(0);
     expect(fixture.nativeElement.textContent).toContain('Short stature');
+  });
+});
+
+interface InheritanceRow {
+  id: string;
+  name: string;
+  mode: string;
+}
+
+const AD_ROWS: InheritanceRow[] = [
+  { id: 'AD-1', name: 'Dominant one', mode: 'AD' },
+  { id: 'AD-2', name: 'Dominant two', mode: 'AD' },
+];
+const AR_ROWS: InheritanceRow[] = [{ id: 'AR-1', name: 'Recessive one', mode: 'AR' }];
+
+@Component({
+  standalone: true,
+  imports: [AssociationsTableBlockComponent],
+  template: `
+    <app-associations-table-block
+      anchorId="disease-associations"
+      title="Disease Associations"
+      [value]="value"
+      [count]="count"
+      [groupByOptions]="options"
+      [chartable]="true"
+      exportName="export-name"
+      [globalFilterFields]="['id']"
+      [sortOptions]="sortOptions"
+    >
+      <ng-template #headerCells>
+        <th>Id</th>
+      </ng-template>
+      <ng-template #groupHeaderCells let-row let-count="count">
+        <td colspan="1">{{ row.mode }} ({{ count }})</td>
+      </ng-template>
+      <ng-template #rowCells let-row>
+        <td>{{ row.id }}</td>
+      </ng-template>
+    </app-associations-table-block>
+  `,
+})
+class OptionsHostComponent {
+  value: InheritanceRow[] = [...AD_ROWS, ...AR_ROWS];
+  count?: number;
+  sortOptions = [{ label: 'Id (Z-A)', field: 'id', order: -1 as const }];
+  options: GroupByOption[] = [
+    {
+      label: 'None',
+      rows: [...AD_ROWS, ...AR_ROWS],
+      note: 'Ungrouped note',
+    },
+    {
+      label: 'Inheritance',
+      rows: [...AD_ROWS, ...AR_ROWS],
+      groupField: 'mode',
+      groupOrder: ['AR', 'AD'],
+      summary: [
+        { label: 'AD', count: 2 },
+        { label: 'AR', count: 1 },
+      ],
+      note: 'Grouped note',
+    },
+  ];
+}
+
+describe('AssociationsTableBlockComponent group-by options', () => {
+  let fixture: ComponentFixture<OptionsHostComponent>;
+  let block: AssociationsTableBlockComponent;
+  const el = () => fixture.nativeElement as HTMLElement;
+  const subheaders = () => Array.from(el().querySelectorAll('tbody tr[data-group]')).map((r) => r.textContent?.trim());
+  const toggleButtons = () => el().querySelectorAll('[role="group"] button');
+
+  const choose = (label: string) => {
+    block.selectedGroupBy = block.groupByOptions.find((o) => o.label === label);
+    block.onGroupByChange();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [OptionsHostComponent] }).compileComponents();
+    fixture = TestBed.createComponent(OptionsHostComponent);
+    fixture.detectChanges();
+    block = fixture.debugElement.children[0].componentInstance;
+  });
+
+  it('defaults to the first option and the table view', () => {
+    expect(block.selectedGroupBy).toBe(block.groupByOptions[0]);
+    expect(block.view).toBe('table');
+    expect(el().querySelector('app-associations-bar-chart')).toBeNull();
+  });
+
+  it('shows the count input in the heading instead of the row count', () => {
+    fixture.componentInstance.count = 5;
+    fixture.detectChanges();
+    expect(el().querySelector('h2')?.textContent).toContain('Disease Associations (5)');
+  });
+
+  it('disables the paginator while a grouping is active', () => {
+    expect(el().querySelector('p-paginator')).not.toBeNull();
+    choose('Inheritance');
+    expect(el().querySelector('p-paginator')).toBeNull();
+  });
+
+  it('prefixes the closed selects with what they control', async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el().querySelector('p-select[placeholder="Group by"]')?.textContent).toContain('Group by: None');
+
+    block.selectedSort = block.sortOptions[0];
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el().querySelector('p-select[placeholder="Sort by"]')?.textContent).toContain('Sort by: Id (Z-A)');
+  });
+
+  it('styles the group subheader cells through the row', () => {
+    choose('Inheritance');
+
+    const row = el().querySelector('tbody tr[data-group]');
+    expect(row?.className).toContain('[&>td]:bg-jslate-700');
+    expect(row?.className).toContain('[&>td]:text-white');
+    expect(row?.className).toContain('[&>td]:font-semibold');
+  });
+
+  it('follows the filter box in the subheader counts', fakeAsync(() => {
+    choose('Inheritance');
+    expect(subheaders()).toEqual(['AR (1)', 'AD (2)']);
+
+    block.onFilterInput('AD-1');
+    tick(300);
+    fixture.detectChanges();
+    expect(subheaders()).toEqual(['AD (1)']);
+  }));
+
+  it('resets sort and view when the group by changes', () => {
+    block.selectedSort = block.sortOptions[0];
+    block.onSortChange();
+    block.view = 'chart';
+
+    choose('Inheritance');
+
+    expect(block.selectedSort).toBe(block.defaultSort);
+    expect(block.sortField).toBeUndefined();
+    expect(block.view).toBe('table');
+  });
+
+  it('preselects Default in the Sort by dropdown', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el().querySelector('p-select[placeholder="Sort by"]')?.textContent).toContain('Sort by: Default');
+  });
+
+  describe('Sort by Default', () => {
+    const ids = () => Array.from(el().querySelectorAll('tbody tr:not([data-group]) td')).map((td) => td.textContent?.trim());
+    const pick = (option: SortOption) => {
+      block.selectedSort = option;
+      block.onSortChange();
+      fixture.detectChanges();
+    };
+
+    it('is listed first, ahead of the page options', () => {
+      expect(block.sortChoices.map((option) => option.label)).toEqual(['Default', 'Id (Z-A)']);
+    });
+
+    it('shows as the closed select value once chosen', async () => {
+      pick(block.sortChoices[0]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(el().querySelector('p-select[placeholder="Sort by"]')?.textContent).toContain('Sort by: Default');
+    });
+
+    it('restores the page row order and leaves the page rows untouched', () => {
+      pick(block.sortChoices[1]);
+      expect(ids()).toEqual(['AR-1', 'AD-2', 'AD-1']);
+
+      pick(block.sortChoices[0]);
+
+      expect(ids()).toEqual(['AD-1', 'AD-2', 'AR-1']);
+      expect(block.sortField).toBeUndefined();
+      expect(block.sortOrder).toBe(1);
+      expect((block.groupByOptions[0].rows as InheritanceRow[]).map((row) => row.id)).toEqual(['AD-1', 'AD-2', 'AR-1']);
+    });
+
+    it('keeps the filter applied after choosing Default', fakeAsync(() => {
+      pick(block.sortChoices[1]);
+      block.onFilterInput('AD-1');
+      tick(300);
+      fixture.detectChanges();
+
+      pick(block.sortChoices[0]);
+
+      expect(ids()).toEqual(['AD-1']);
+    }));
+  });
+
+  it('hides the toggle while the option has no summary and shows it when it has one', () => {
+    expect(toggleButtons()).toHaveLength(0);
+    choose('Inheritance');
+    expect(toggleButtons()).toHaveLength(2);
+  });
+
+  it('treats an empty summary like no summary', () => {
+    block.groupByOptions[1].summary = [];
+    choose('Inheritance');
+    expect(toggleButtons()).toHaveLength(0);
+  });
+
+  it('creates the chart only in chart view and passes the export name', () => {
+    choose('Inheritance');
+    (toggleButtons()[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const chart = el().querySelector('app-associations-bar-chart');
+    expect(chart).not.toBeNull();
+    const chartInstance = fixture.debugElement.query(By.css('app-associations-bar-chart')).componentInstance;
+    expect(chartInstance.exportName).toBe('export-name');
+    expect(chartInstance.data).toBe(block.groupByOptions[1].summary);
+    expect(toggleButtons()[1].getAttribute('aria-pressed')).toBe('true');
+    expect(block.view).toBe('chart');
+
+    (toggleButtons()[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el().querySelector('app-associations-bar-chart')).toBeNull();
+  });
+
+  it('switches to the table when the chart emits a bar select', () => {
+    choose('Inheritance');
+    (toggleButtons()[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const chart: { barSelect: EventEmitter<string> } = fixture.debugElement.query(
+      By.css('app-associations-bar-chart'),
+    ).componentInstance;
+
+    chart.barSelect.emit('AD');
+    fixture.detectChanges();
+
+    expect(block.view).toBe('table');
+    expect(el().querySelector('app-associations-bar-chart')).toBeNull();
+  });
+
+  it('hides the filter box in chart view but keeps it in the DOM', () => {
+    const filter = () => el().querySelector('p-iconfield') as HTMLElement;
+    choose('Inheritance');
+    expect(filter().style.display).toBe('');
+
+    (toggleButtons()[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(filter()).not.toBeNull();
+    expect(filter().style.display).toBe('none');
+    expect(filter().querySelector('input')).not.toBeNull();
+  });
+
+  it('falls back to the table when the selected option disappears while in chart view', () => {
+    choose('Inheritance');
+    (toggleButtons()[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(block.view).toBe('chart');
+
+    fixture.componentInstance.options = [{ label: 'None', rows: [...AD_ROWS, ...AR_ROWS] }];
+    fixture.detectChanges();
+
+    expect(block.view).toBe('table');
+    expect(el().querySelector('app-associations-bar-chart')).toBeNull();
+    expect((el().querySelector('p-table') as HTMLElement).parentElement.hidden).toBe(false);
+  });
+
+  it('gives the view toggle buttons a visible keyboard focus ring', () => {
+    choose('Inheritance');
+    toggleButtons().forEach((button) => expect(button.className).toContain('focus-visible:outline-primary'));
+  });
+
+  it('switches to the table on a bar select and tolerates a filtered-out group', fakeAsync(() => {
+    choose('Inheritance');
+    block.view = 'chart';
+    block.onFilterInput('AD-1');
+    tick(300);
+    fixture.detectChanges();
+
+    expect(() => {
+      block.onBarSelect('AR');
+      tick();
+    }).not.toThrow();
+    expect(block.view).toBe('table');
+  }));
+
+  it('scrolls the chosen group subheader into view', fakeAsync(() => {
+    choose('Inheritance');
+    const target = el().querySelector('[data-group="AD"]') as HTMLElement;
+    target.scrollIntoView = jest.fn();
+
+    block.onBarSelect('AD');
+    tick();
+
+    expect(target.scrollIntoView).toHaveBeenCalled();
+  }));
+
+  it('renders the note of the active option', () => {
+    expect(el().textContent).toContain('Ungrouped note');
+    choose('Inheritance');
+    expect(el().textContent).toContain('Grouped note');
+    expect(el().textContent).not.toContain('Ungrouped note');
+  });
+});
+
+describe('AssociationsTableBlockComponent without the new inputs', () => {
+  it('renders no group-by select or toggle, paginates, and counts value.length', async () => {
+    await TestBed.configureTestingModule({ imports: [HostComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.value = Array.from({ length: 12 }, (_, i) => ({ id: `${i}`, name: `n${i}` }));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('p-select:not(.p-paginator-rpp-dropdown)')).toBeNull();
+    expect(el.querySelector('[role="group"]')).toBeNull();
+    expect(el.querySelector('p-paginator')).not.toBeNull();
+    expect(el.querySelector('h2')?.textContent).toContain('(12)');
   });
 });
