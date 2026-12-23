@@ -11,6 +11,7 @@ import { LanguageService } from '../../../services/language/language.service';
 import { AssociationsTableBlockComponent, SortOption } from '../../../components/entity/associations-table-block/associations-table-block.component';
 import { GroupByOption, labelledGroupByOption } from '../../../components/entity/associations-table-block/group-by-option';
 import { IdBadgeComponent } from '../../../components/entity/id-badge/id-badge.component';
+import { PhenotypeSource, SourcesCellComponent } from '../../../components/entity/sources-cell/sources-cell.component';
 import { evidenceLabel, fileNameSlug } from '../association-grouping';
 import { TermPageViewModel } from '../entity-page.types';
 
@@ -38,6 +39,7 @@ import { TermPageViewModel } from '../entity-page.types';
     TranslatePipe,
     AssociationsTableBlockComponent,
     IdBadgeComponent,
+    SourcesCellComponent,
   ],
   templateUrl: './term-page-content.component.html',
 })
@@ -153,10 +155,15 @@ export class TermPageContentComponent {
   }
 
   /**
-   * The PubMed-linkable sources for a medical action. A `sources` list may also
-   * hold non-PMID provenance strings, which have no link target.
+   * The PubMed-linkable sources for a medical action. Entries that are not
+   * PMIDs have no link target and are omitted.
+   *
+   * @param action The medical action whose `sources` to render.
+   * @returns One entry per PMID, labelled with the PMID and linked to its PubMed page.
    */
-  medicalActionSources(action: MedicalActionSourceExtended): string[] {
-    return action.sources.filter((source) => this.utilityService.isTermIdExpected(source, 'PMID'));
+  medicalActionSources(action: MedicalActionSourceExtended): PhenotypeSource[] {
+    return action.sources
+      .filter((source) => this.utilityService.isTermIdExpected(source, 'PMID'))
+      .map((source) => ({ label: source, href: this.utilityService.getExternalTermIdUrlFromId(source) }));
   }
 }

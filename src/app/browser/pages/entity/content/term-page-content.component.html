@@ -175,18 +175,7 @@
             {{ row.relations.join(' and ') }}
           }
         </td>
-        <td>
-          @for (source of medicalActionSources(row); track source) {
-            <div>
-              <a [href]="utilityService.getExternalTermIdUrlFromId(source)" target="_blank" class="text-primary underline">
-                PubMed <i class="pi pi-book"></i>
-              </a>
-            </div>
-          }
-          @if (row.sources.length > 4) {
-            <span class="text-fg-muted text-xs">({{ row.sources.length - 4 }} more)</span>
-          }
-        </td>
+        <td><app-sources-cell [sources]="medicalActionSources(row)" /></td>
       </ng-template>
     </app-associations-table-block>
 
