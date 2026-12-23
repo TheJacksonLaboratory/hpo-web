@@ -119,6 +119,8 @@ export interface DiseasePhenotypeRow extends SimpleTerm {
   frequency: string;
   /** Provenance ids for the annotation - PMIDs, bookshelf URLs, database ids. */
   sources: string[];
+  /** Evidence codes for the annotation, e.g. `PCS`; empty when the annotation carries none. */
+  evidence: string[];
 }
 
 /** View model backing the disease entity page. */

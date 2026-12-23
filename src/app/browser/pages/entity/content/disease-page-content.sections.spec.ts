@@ -41,9 +41,9 @@ describe('buildDiseasePageSections', () => {
     const viewModel: DiseasePageViewModel = {
       ...baseViewModel,
       phenotypeAssoc: [
-        { id: 'HP:0004322', name: 'Short stature', category: 'Growth', categoryCount: 2, onset: '-', frequency: 'Frequent', sources: [] },
-        { id: 'HP:0001510', name: 'Growth delay', category: 'Growth', categoryCount: 2, onset: '-', frequency: 'Frequent', sources: [] },
-        { id: 'HP:0000252', name: 'Microcephaly', category: 'Head and neck', categoryCount: 1, onset: '-', frequency: '-', sources: [] },
+        { id: 'HP:0004322', name: 'Short stature', category: 'Growth', categoryCount: 2, onset: '-', frequency: 'Frequent', sources: [], evidence: [] },
+        { id: 'HP:0001510', name: 'Growth delay', category: 'Growth', categoryCount: 2, onset: '-', frequency: 'Frequent', sources: [], evidence: [] },
+        { id: 'HP:0000252', name: 'Microcephaly', category: 'Head and neck', categoryCount: 1, onset: '-', frequency: '-', sources: [], evidence: [] },
       ],
     };
 

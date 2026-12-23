@@ -360,6 +360,7 @@ describe('EntityDataResolverService', () => {
           onset: '-',
           frequency: '-',
           sources: ['OMIM:254940'],
+          evidence: [],
         });
       });
     });
@@ -421,6 +422,23 @@ describe('EntityDataResolverService', () => {
       );
 
       resolveDisease(done, (vm) => expect(vm.phenotypeAssoc.map((row) => row.category)).toEqual(['Eye']));
+    });
+
+    it('carries the annotation evidence codes, or an empty list when absent', (done) => {
+      annotationService.fromDisease.mockReturnValue(
+        of(
+          association({
+            Growth: [
+              phenotype('HP:0004322', 'Short stature', { evidence: ['PCS'] }),
+              phenotype('HP:0000256', 'Macrocephaly'),
+            ],
+          }),
+        ),
+      );
+
+      resolveDisease(done, (vm) => {
+        expect(vm.phenotypeAssoc.map((row) => row.evidence)).toEqual([['PCS'], []]);
+      });
     });
 
     it('keeps the annotation metadata and its own sources when present', (done) => {
