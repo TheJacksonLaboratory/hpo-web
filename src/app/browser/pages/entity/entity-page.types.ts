@@ -117,6 +117,8 @@ export interface DiseasePhenotypeRow extends SimpleTerm {
   onset: string;
   /** How often the phenotype presents, or `-` when the annotation carries none. */
   frequency: string;
+  /** {@link frequency} as a proportion from 0 to 1; absent when the annotation carries no readable frequency. */
+  frequencyValue?: number;
   /** Provenance ids for the annotation - PMIDs, bookshelf URLs, database ids. */
   sources: string[];
   /** Evidence codes for the annotation, e.g. `PCS`; empty when the annotation carries none. */

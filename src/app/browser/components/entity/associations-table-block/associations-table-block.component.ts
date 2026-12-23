@@ -320,12 +320,26 @@ export class AssociationsTableBlockComponent implements OnChanges {
    * Sorts rows by {@link activeGroupOrder} while no sort option is chosen, and by the
    * chosen field otherwise.
    *
+   * While the sort field differs from the grouped field, the table sends a
+   * `multiSortMeta` list in place of `field` and `order`. Rows are then ordered by
+   * the entry for the chosen sort field alone, and left unchanged when the list has none.
+   *
    * @param event The table's sort request, carrying the rows to order in place.
    */
-  sortRows(event: { data?: unknown[]; field: string; order: number }): void {
+  sortRows(event: {
+    data?: unknown[];
+    field?: string;
+    order?: number;
+    multiSortMeta?: { field: string; order: number }[];
+  }): void {
+    const { field, order } = event.multiSortMeta?.find((meta) => meta.field === this.sortField) ?? event;
+    if (!field) {
+      return;
+    }
+
     const byGroupOrder = this.usesGroupOrder && !this.sortField;
     const key = (row: unknown) => {
-      const value = (row as Record<string, unknown>)?.[event.field];
+      const value = (row as Record<string, unknown>)?.[field];
       if (!byGroupOrder) {
         return value as string | number;
       }
@@ -336,7 +350,7 @@ export class AssociationsTableBlockComponent implements OnChanges {
     event.data?.sort((a, b) => {
       const [first, second] = [key(a), key(b)];
       const result = first < second ? -1 : first > second ? 1 : 0;
-      return result * event.order;
+      return result * order;
     });
   }
 }
