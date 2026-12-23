@@ -63,7 +63,7 @@ export interface TermPageViewModel extends EntityPageViewModelBase {
   /** The resolved term, with null-ish fields already defaulted for display. */
   term: Term;
   /** Diseases annotated with this phenotype. */
-  diseaseAssoc: SimpleTerm[];
+  diseaseAssoc: (SimpleTerm & Pick<OntologyAnnotationDisease, 'inheritance' | 'evidence'>)[];
   /** Genes inferred to be associated with this phenotype. */
   geneAssoc: SimpleTerm[];
   /** MAxO medical actions annotated against this phenotype. */

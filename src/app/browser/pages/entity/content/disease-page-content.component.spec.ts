@@ -30,15 +30,15 @@ describe('DiseasePageContentComponent', () => {
     networkError: false,
   } as DiseasePageViewModel;
 
-  function render() {
+  function render(rows: DiseasePhenotypeRow[] = phenotypes) {
     TestBed.configureTestingModule({
       imports: [DiseasePageContentComponent],
       providers: [provideRouter([]), { provide: UtilityService, useValue: {} }],
     });
     const fixture = TestBed.createComponent(DiseasePageContentComponent);
-    fixture.componentInstance.viewModel = viewModel;
+    fixture.componentInstance.viewModel = { ...viewModel, phenotypeAssoc: rows };
     fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+    return fixture;
   }
 
   /** Body rows of one section's table, group subheaders excluded. */
@@ -47,16 +47,62 @@ describe('DiseasePageContentComponent', () => {
   }
 
   it('lists every phenotype (HP term) with no paginator (HPO-239)', () => {
-    const root = render();
+    const root = render().nativeElement as HTMLElement;
 
     expect(root.querySelector('#phenotype-associations p-paginator')).toBeNull();
     expect(dataRows(root, 'phenotype-associations').length).toBe(phenotypes.length);
   });
 
   it('lists every gene with no paginator', () => {
-    const root = render();
+    const root = render().nativeElement as HTMLElement;
 
     expect(root.querySelector('#gene-associations p-paginator')).toBeNull();
     expect(dataRows(root, 'gene-associations').length).toBe(genes.length);
+  });
+
+  describe('group-by options', () => {
+    const withEvidence = (id: string, evidence: string[], category = 'Growth'): DiseasePhenotypeRow => ({
+      ...phenotypes[0],
+      id,
+      name: `Phenotype ${id}`,
+      category,
+      evidence,
+    });
+
+    it('offers only Body system when no phenotype carries evidence', () => {
+      const { componentInstance } = render();
+
+      expect(componentInstance.phenotypeGroupByOptions.map((o) => o.label)).toEqual(['Body system']);
+      expect(componentInstance.phenotypeGroupByOptions[0].groupField).toBe('category');
+      expect(componentInstance.phenotypeGroupByOptions[0].summary).toBeUndefined();
+    });
+
+    it('offers Evidence after Body system and shows Body system by default', () => {
+      const fixture = render([withEvidence('HP:1', ['PCS']), withEvidence('HP:2', [], 'Eye')]);
+      const root = fixture.nativeElement as HTMLElement;
+
+      expect(fixture.componentInstance.phenotypeGroupByOptions.map((o) => o.label)).toEqual(['Body system', 'Evidence']);
+      expect(Array.from(root.querySelectorAll('[data-group]')).map((el) => el.getAttribute('data-group'))).toEqual([
+        'Growth',
+        'Eye',
+      ]);
+    });
+
+    it('groups by evidence with Not specified last and a phenotypes note', () => {
+      const { componentInstance } = render([
+        withEvidence('HP:1', ['PCS', 'TAS']),
+        withEvidence('HP:2', []),
+        withEvidence('HP:3', ['PCS']),
+      ]);
+      const evidence = componentInstance.phenotypeGroupByOptions[1];
+
+      expect(evidence.groupField).toBe('group');
+      expect(evidence.summary).toEqual([
+        { label: 'Published clinical study', count: 2 },
+        { label: 'Traceable author statement', count: 1 },
+        { label: 'Not specified', count: 1 },
+      ]);
+      expect(evidence.note).toBe('1 phenotype has more than one type of evidence, so it appears in more than one group.');
+    });
   });
 });

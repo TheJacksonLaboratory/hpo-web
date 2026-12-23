@@ -2,7 +2,9 @@ import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UtilityService } from '../../../../shared/utility/utility.service';
 import { AssociationsTableBlockComponent, SortOption } from '../../../components/entity/associations-table-block/associations-table-block.component';
+import { GroupByOption, labelledGroupByOption } from '../../../components/entity/associations-table-block/group-by-option';
 import { IdBadgeComponent } from '../../../components/entity/id-badge/id-badge.component';
+import { evidenceLabel, fileNameSlug } from '../association-grouping';
 import { BODY_SYSTEM_ORDER } from '../entity-data.resolvers';
 import { DiseasePageViewModel, DiseasePhenotypeRow } from '../entity-page.types';
 
@@ -29,7 +31,26 @@ interface PhenotypeSource {
 })
 export class DiseasePageContentComponent {
   /** The resolved disease page data. */
-  @Input({ required: true }) viewModel: DiseasePageViewModel;
+  @Input({ required: true })
+  set viewModel(viewModel: DiseasePageViewModel) {
+    this._viewModel = viewModel;
+    this.phenotypeGroupByOptions = this.buildPhenotypeGroupByOptions(viewModel);
+    this.phenotypeExportName = `${fileNameSlug(viewModel.disease.id)}-phenotypes`;
+  }
+  get viewModel(): DiseasePageViewModel {
+    return this._viewModel;
+  }
+  private _viewModel: DiseasePageViewModel;
+
+  /**
+   * Choices for the phenotype table's "Group by" dropdown, rebuilt whenever
+   * {@link viewModel} is set. Evidence is offered only when some phenotype has
+   * an evidence code.
+   */
+  phenotypeGroupByOptions: GroupByOption[] = [];
+
+  /** File name stem for the phenotype chart's downloads. */
+  phenotypeExportName = '';
 
   /**
    * Where each section's "contribute" call to action points when that section
@@ -43,19 +64,41 @@ export class DiseasePageContentComponent {
   };
 
   /**
-   * "Sort by" options offered above the phenotype table. Every option sorts on
-   * the grouped field, since sorting by anything else splits a body system into
-   * several groups.
+   * "Sort by" options offered above the phenotype table while Body system is
+   * selected.
    */
   readonly phenotypeSortOptions: SortOption[] = [
     { label: 'Body System (A-Z)', field: 'category', order: 1 },
     { label: 'Body System (Z-A)', field: 'category', order: -1 },
   ];
 
-  /** Order the phenotype table lists body systems in until a sort is chosen. */
-  readonly bodySystemOrder = BODY_SYSTEM_ORDER;
-
   constructor(public utilityService: UtilityService) {}
+
+  /**
+   * Builds the phenotype table's group-by options.
+   *
+   * @param viewModel The disease page data whose `phenotypeAssoc` is grouped.
+   * @returns `Body system`, then `Evidence` when some phenotype has an evidence code.
+   */
+  private buildPhenotypeGroupByOptions(viewModel: DiseasePageViewModel): GroupByOption[] {
+    const phenotypes = viewModel.phenotypeAssoc;
+    const options: GroupByOption[] = [
+      { label: 'Body system', rows: phenotypes, groupField: 'category', groupOrder: BODY_SYSTEM_ORDER },
+    ];
+
+    if (phenotypes.some((phenotype) => phenotype.evidence.length)) {
+      options.push(
+        labelledGroupByOption(
+          'Evidence',
+          phenotypes,
+          (p) => p.evidence.map(evidenceLabel),
+          { one: 'phenotype', many: 'phenotypes' },
+          'type of evidence'
+        )
+      );
+    }
+    return options;
+  }
 
   /**
    * The linkable provenance entries for one phenotype annotation.

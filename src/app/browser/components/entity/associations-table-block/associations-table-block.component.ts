@@ -232,6 +232,14 @@ export class AssociationsTableBlockComponent implements OnChanges {
     return this.selectedGroupBy?.rows ?? this.value;
   }
 
+  /**
+   * Whether the "Sort by" dropdown shows: in the table view, without group-by
+   * options or while the first option is selected.
+   */
+  get showSortOptions(): boolean {
+    return this.view === 'table' && (!this.groupByOptions?.length || this.selectedGroupBy === this.groupByOptions[0]);
+  }
+
   /** Row property the table groups on, from the selected option, else {@link groupRowsBy}. */
   get activeGroupField(): string | undefined {
     return this.selectedGroupBy ? this.selectedGroupBy.groupField : this.groupRowsBy;

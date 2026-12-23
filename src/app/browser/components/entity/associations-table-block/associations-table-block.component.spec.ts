@@ -474,6 +474,35 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     }));
   });
 
+  describe('Sort by', () => {
+    const sortSelect = () => el().querySelector('p-select[placeholder="Sort by"]');
+
+    it('is rendered when the first option is selected', () => {
+      expect(sortSelect()).not.toBeNull();
+    });
+
+    it('is hidden after selecting the second option', () => {
+      choose('Inheritance');
+      expect(sortSelect()).toBeNull();
+    });
+
+    it('comes back when the first option is selected again', () => {
+      choose('Inheritance');
+      choose('None');
+      expect(sortSelect()).not.toBeNull();
+    });
+
+    it('is hidden in chart view', () => {
+      block.groupByOptions[0].summary = [{ label: 'AD', count: 2 }];
+      fixture.detectChanges();
+      (toggleButtons()[1] as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(block.view).toBe('chart');
+      expect(sortSelect()).toBeNull();
+    });
+  });
+
   it('hides the toggle while the option has no summary and shows it when it has one', () => {
     expect(toggleButtons()).toHaveLength(0);
     choose('Inheritance');

@@ -110,6 +110,10 @@
       title="Disease Associations"
       [description]="sectionDescriptions.disease"
       [value]="viewModel.diseaseAssoc"
+      [groupByOptions]="diseaseGroupByOptions"
+      [count]="viewModel.diseaseAssoc.length"
+      [chartable]="true"
+      [exportName]="diseaseExportName"
       [networkError]="viewModel.networkError"
       [globalFilterFields]="['id', 'name']"
       [sortOptions]="diseaseSortOptions"
@@ -117,6 +121,9 @@
       <ng-template #headerCells>
         <th>Disease Id</th>
         <th>Disease Name</th>
+      </ng-template>
+      <ng-template #groupHeaderCells let-row let-count="count">
+        <td colspan="2">{{ row.group }} ({{ count }})</td>
       </ng-template>
       <ng-template #rowCells let-row>
         <td><a [routerLink]="['/disease', row.id]" class="text-primary underline">{{ row.id }}</a></td>
