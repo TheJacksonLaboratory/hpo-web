@@ -1,0 +1,39 @@
+<div class="flex flex-col gap-2 p-4">
+  <div class="flex items-center justify-end gap-1">
+    <button
+      type="button"
+      class="flex items-center gap-1 rounded px-2 py-1 text-sm text-fg hover:bg-content-hover"
+      aria-label="Download chart as PNG"
+      (click)="downloadPng()"
+    >
+      <i class="pi pi-download" aria-hidden="true"></i>
+      <span>PNG</span>
+    </button>
+    <button
+      type="button"
+      class="flex items-center gap-1 rounded px-2 py-1 text-sm text-fg hover:bg-content-hover"
+      aria-label="Download chart data as CSV"
+      (click)="downloadCsv()"
+    >
+      <i class="pi pi-download" aria-hidden="true"></i>
+      <span>CSV</span>
+    </button>
+    @if (fullscreenEnabled) {
+      <button
+        type="button"
+        class="rounded px-2 py-1 text-fg hover:bg-content-hover"
+        aria-label="Toggle fullscreen"
+        (click)="toggleFullscreen()"
+      >
+        <i class="pi pi-window-maximize" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+  <div class="relative" data-testid="chart-canvas" [style.height.rem]="data.length * ROW_HEIGHT_REM">
+    <canvas
+      #canvas
+      role="img"
+      [attr.aria-label]="'Bar chart of ' + data.length + ' groups'"
+    ></canvas>
+  </div>
+</div>

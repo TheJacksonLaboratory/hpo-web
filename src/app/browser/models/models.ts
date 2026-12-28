@@ -137,6 +137,10 @@ export interface MedicalActionTargetExtended extends SimpleTerm {
 export interface OntologyAnnotationDisease extends SimpleTerm {
   mondoId: string;
   description: string;
+  /** Modes of inheritance annotated to the disease; absent when the API does not return them. */
+  inheritance?: SimpleTerm[];
+  /** Evidence codes for the annotation, e.g. `PCS`; absent when the API does not return them. */
+  evidence?: string[];
 }
 
 export interface OntologyAnnotationSearchResult<T extends SimpleTerm> {

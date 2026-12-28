@@ -92,3 +92,16 @@ export function multiLabelNote(n: number, noun: { one: string; many: string }, s
     ? `1 ${noun.one} has more than one ${subject}, so it appears in more than one group.`
     : `${n} ${noun.many} have more than one ${subject}, so they appear in more than one group.`;
 }
+
+/**
+ * Turns text into a lowercase, hyphen-separated file name stem.
+ *
+ * @param text - Any text, e.g. a term name.
+ * @returns The letters and digits of `text`, lowercased, with runs of anything else replaced by one hyphen.
+ */
+export function fileNameSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}

@@ -110,6 +110,10 @@
       title="Disease Associations"
       [description]="sectionDescriptions.disease"
       [value]="viewModel.diseaseAssoc"
+      [groupByOptions]="diseaseGroupByOptions"
+      [count]="viewModel.diseaseAssoc.length"
+      [chartable]="true"
+      [exportName]="diseaseExportName"
       [networkError]="viewModel.networkError"
       [globalFilterFields]="['id', 'name']"
       [sortOptions]="diseaseSortOptions"
@@ -117,6 +121,9 @@
       <ng-template #headerCells>
         <th>Disease Id</th>
         <th>Disease Name</th>
+      </ng-template>
+      <ng-template #groupHeaderCells let-row let-count="count">
+        <td colspan="2">{{ row.group }} ({{ count }})</td>
       </ng-template>
       <ng-template #rowCells let-row>
         <td><a [routerLink]="['/disease', row.id]" class="text-primary underline">{{ row.id }}</a></td>
@@ -168,18 +175,7 @@
             {{ row.relations.join(' and ') }}
           }
         </td>
-        <td>
-          @for (source of medicalActionSources(row); track source) {
-            <div>
-              <a [href]="utilityService.getExternalTermIdUrlFromId(source)" target="_blank" class="text-primary underline">
-                PubMed <i class="pi pi-book"></i>
-              </a>
-            </div>
-          }
-          @if (row.sources.length > 4) {
-            <span class="text-fg-muted text-xs">({{ row.sources.length - 4 }} more)</span>
-          }
-        </td>
+        <td><app-sources-cell [sources]="medicalActionSources(row)" /></td>
       </ng-template>
     </app-associations-table-block>
 

@@ -63,7 +63,7 @@ export interface TermPageViewModel extends EntityPageViewModelBase {
   /** The resolved term, with null-ish fields already defaulted for display. */
   term: Term;
   /** Diseases annotated with this phenotype. */
-  diseaseAssoc: SimpleTerm[];
+  diseaseAssoc: (SimpleTerm & Pick<OntologyAnnotationDisease, 'inheritance' | 'evidence'>)[];
   /** Genes inferred to be associated with this phenotype. */
   geneAssoc: SimpleTerm[];
   /** MAxO medical actions annotated against this phenotype. */
@@ -117,8 +117,12 @@ export interface DiseasePhenotypeRow extends SimpleTerm {
   onset: string;
   /** How often the phenotype presents, or `-` when the annotation carries none. */
   frequency: string;
+  /** {@link frequency} as a proportion from 0 to 1; absent when the annotation carries no readable frequency. */
+  frequencyValue?: number;
   /** Provenance ids for the annotation - PMIDs, bookshelf URLs, database ids. */
   sources: string[];
+  /** Evidence codes for the annotation, e.g. `PCS`; empty when the annotation carries none. */
+  evidence: string[];
 }
 
 /** View model backing the disease entity page. */

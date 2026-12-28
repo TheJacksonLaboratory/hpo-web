@@ -9,7 +9,10 @@ import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { UtilityService } from '../../../../shared/utility/utility.service';
 import { LanguageService } from '../../../services/language/language.service';
 import { AssociationsTableBlockComponent, SortOption } from '../../../components/entity/associations-table-block/associations-table-block.component';
+import { GroupByOption, labelledGroupByOption } from '../../../components/entity/associations-table-block/group-by-option';
 import { IdBadgeComponent } from '../../../components/entity/id-badge/id-badge.component';
+import { PhenotypeSource, SourcesCellComponent } from '../../../components/entity/sources-cell/sources-cell.component';
+import { evidenceLabel, fileNameSlug } from '../association-grouping';
 import { TermPageViewModel } from '../entity-page.types';
 
 /**
@@ -36,12 +39,32 @@ import { TermPageViewModel } from '../entity-page.types';
     TranslatePipe,
     AssociationsTableBlockComponent,
     IdBadgeComponent,
+    SourcesCellComponent,
   ],
   templateUrl: './term-page-content.component.html',
 })
 export class TermPageContentComponent {
   /** The resolved phenotype page data. */
-  @Input({ required: true }) viewModel: TermPageViewModel;
+  @Input({ required: true })
+  set viewModel(viewModel: TermPageViewModel) {
+    this._viewModel = viewModel;
+    this.diseaseGroupByOptions = this.buildDiseaseGroupByOptions(viewModel);
+    this.diseaseExportName = `${fileNameSlug(viewModel.term.name)}-diseases`;
+  }
+  get viewModel(): TermPageViewModel {
+    return this._viewModel;
+  }
+  private _viewModel: TermPageViewModel;
+
+  /**
+   * Choices for the disease table's "Group by" dropdown, rebuilt whenever
+   * {@link viewModel} is set. Inheritance and Evidence are offered only when
+   * some disease carries the field.
+   */
+  diseaseGroupByOptions: GroupByOption[] = [];
+
+  /** File name stem for the disease chart's downloads. */
+  diseaseExportName = '';
 
   /**
    * Language to render translatable fields in. Owned by
@@ -108,10 +131,39 @@ export class TermPageContentComponent {
   }
 
   /**
-   * The PubMed-linkable sources for a medical action. A `sources` list may also
-   * hold non-PMID provenance strings, which have no link target.
+   * Builds the disease table's group-by options.
+   *
+   * @param viewModel The phenotype page data whose `diseaseAssoc` is grouped.
+   * @returns `None`, then `Inheritance` and `Evidence` where the rows carry those fields.
    */
-  medicalActionSources(action: MedicalActionSourceExtended): string[] {
-    return action.sources.filter((source) => this.utilityService.isTermIdExpected(source, 'PMID'));
+  private buildDiseaseGroupByOptions(viewModel: TermPageViewModel): GroupByOption[] {
+    const diseases = viewModel.diseaseAssoc;
+    const options: GroupByOption[] = [{ label: 'None', rows: diseases }];
+    const noun = { one: 'disease', many: 'diseases' };
+
+    if (diseases.some((disease) => disease.inheritance)) {
+      options.push(
+        labelledGroupByOption('Inheritance', diseases, (d) => d.inheritance?.map((t) => t.name) ?? [], noun, 'mode of inheritance')
+      );
+    }
+    if (diseases.some((disease) => disease.evidence)) {
+      options.push(
+        labelledGroupByOption('Evidence', diseases, (d) => (d.evidence ?? []).map(evidenceLabel), noun, 'type of evidence')
+      );
+    }
+    return options;
+  }
+
+  /**
+   * The PubMed-linkable sources for a medical action. Entries that are not
+   * PMIDs have no link target and are omitted.
+   *
+   * @param action The medical action whose `sources` to render.
+   * @returns One entry per PMID, labelled with the PMID and linked to its PubMed page.
+   */
+  medicalActionSources(action: MedicalActionSourceExtended): PhenotypeSource[] {
+    return action.sources
+      .filter((source) => this.utilityService.isTermIdExpected(source, 'PMID'))
+      .map((source) => ({ label: source, href: this.utilityService.getExternalTermIdUrlFromId(source) }));
   }
 }

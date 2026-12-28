@@ -1,4 +1,4 @@
-import { evidenceLabel, groupByLabels, multiLabelNote, NOT_SPECIFIED } from './association-grouping';
+import { evidenceLabel, fileNameSlug, groupByLabels, multiLabelNote, NOT_SPECIFIED } from './association-grouping';
 
 interface Disease {
   id: string;
@@ -103,5 +103,12 @@ describe('multiLabelNote', () => {
     expect(multiLabelNote(2, noun, 'type of evidence')).toBe(
       '2 diseases have more than one type of evidence, so they appear in more than one group.',
     );
+  });
+});
+
+describe('fileNameSlug', () => {
+  it('lowercases and hyphenates, trimming the ends', () => {
+    expect(fileNameSlug('Abnormal heart (rhythm)!')).toBe('abnormal-heart-rhythm');
+    expect(fileNameSlug('OMIM:182410')).toBe('omim-182410');
   });
 });
