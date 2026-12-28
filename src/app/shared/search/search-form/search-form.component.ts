@@ -35,9 +35,9 @@ export class SearchFormComponent implements OnInit, OnChanges {
   searchQuery = '';
   suggestions: JdsAutocompleteGroup[] = [];
   readonly popularSearches: readonly PopularSearch[] = [
-    { label: 'Long Fingers', routerLink: '/term/HP:0100807' },
-    { label: 'FBN1', routerLink: '/gene/NCBIGene:2200' },
-    { label: 'Marfan Syndrome', routerLink: '/disease/OMIM:154700' },
+    { label: 'Seizure', routerLink: '/term/HP:0001250' },
+    { label: 'SCN1A', routerLink: '/gene/NCBIGene:6323' },
+    { label: 'Dravet Syndrome', routerLink: '/disease/OMIM:607208' },
   ];
 
   // Visual-only stub: no additional-criteria form exists in the design yet.
