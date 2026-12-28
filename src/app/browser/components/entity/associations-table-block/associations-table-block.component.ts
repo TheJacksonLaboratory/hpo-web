@@ -276,13 +276,19 @@ export class AssociationsTableBlockComponent implements OnChanges {
     this.tableRows = [...this.activeRows];
   }
 
-  /** Clears the sort, reloads {@link tableRows} and returns to the table view after the group-by option changes. */
+  /**
+   * Clears the sort and reloads {@link tableRows} after the group-by option
+   * changes. Keeps the current view, and returns to the table view only when the
+   * new option has no chart data.
+   */
   onGroupByChange(): void {
     this.selectedSort = this.defaultSort;
     this.sortField = undefined;
     this.sortOrder = 1;
     this.tableRows = [...this.activeRows];
-    this.view = 'table';
+    if (!this.activeSummary) {
+      this.view = 'table';
+    }
   }
 
   /**

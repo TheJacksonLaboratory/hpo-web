@@ -410,7 +410,8 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     expect(subheaders()).toEqual(['AD (1)']);
   }));
 
-  it('resets sort and view when the group by changes', () => {
+  it('resets the sort and keeps the chart view when the group by changes to another charted option', () => {
+    block.groupByOptions[0].summary = [{ label: 'AD', count: 2 }];
     block.selectedSort = block.sortOptions[0];
     block.onSortChange();
     block.view = 'chart';
@@ -419,7 +420,18 @@ describe('AssociationsTableBlockComponent group-by options', () => {
 
     expect(block.selectedSort).toBe(block.defaultSort);
     expect(block.sortField).toBeUndefined();
+    expect(block.view).toBe('chart');
+    expect(el().querySelector('app-associations-bar-chart')).not.toBeNull();
+  });
+
+  it('falls back to the table when the group by changes to an option without a chart', () => {
+    choose('Inheritance');
+    block.view = 'chart';
+
+    choose('None');
+
     expect(block.view).toBe('table');
+    expect(el().querySelector('app-associations-bar-chart')).toBeNull();
   });
 
   it('preselects Default in the Sort by dropdown', async () => {
