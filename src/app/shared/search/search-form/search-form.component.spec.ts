@@ -10,9 +10,9 @@ import { SearchFormComponent } from './search-form.component';
 class StubPageComponent {}
 
 const EXPECTED_POPULAR_SEARCHES = [
-  { label: 'Long Fingers', href: '/term/HP:0100807' },
-  { label: 'FBN1', href: '/gene/NCBIGene:2200' },
-  { label: 'Marfan Syndrome', href: '/disease/OMIM:154700' },
+  { label: 'Seizure', href: '/term/HP:0001250' },
+  { label: 'SCN1A', href: '/gene/NCBIGene:6323' },
+  { label: 'Dravet Syndrome', href: '/disease/OMIM:607208' },
 ];
 
 describe('SearchFormComponent', () => {
