@@ -8,6 +8,7 @@ import { InputIcon } from 'primeng/inputicon';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Skeleton } from 'primeng/skeleton';
+import { Tooltip } from 'primeng/tooltip';
 import { AssociationsBarChartComponent } from '../associations-bar-chart/associations-bar-chart.component';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
 import { GroupSummaryEntry } from '../../../pages/entity/association-grouping';
@@ -72,7 +73,7 @@ export interface SortOption {
 @Component({
   selector: 'app-associations-table-block',
   standalone: true,
-  imports: [NgTemplateOutlet, FormsModule, TableModule, PrimeTemplate, IconField, InputIcon, InputText, Select, Skeleton, EmptyStateComponent, AssociationsBarChartComponent],
+  imports: [NgTemplateOutlet, FormsModule, TableModule, PrimeTemplate, IconField, InputIcon, InputText, Select, Skeleton, Tooltip, EmptyStateComponent, AssociationsBarChartComponent],
   templateUrl: './associations-table-block.component.html',
 })
 export class AssociationsTableBlockComponent implements OnChanges {
@@ -149,8 +150,9 @@ export class AssociationsTableBlockComponent implements OnChanges {
   @Input() groupByOptions?: GroupByOption[];
 
   /**
-   * Whether to offer the Table/Chart toggle. The toggle shows only while the
-   * selected group-by option has a non-empty `summary`.
+   * Whether to offer the Table/Chart toggle. The toggle shows only when at least
+   * one group-by option has a non-empty `summary`, and its chart button is
+   * disabled while the selected option has none.
    */
   @Input() chartable = false;
 
@@ -208,6 +210,9 @@ export class AssociationsTableBlockComponent implements OnChanges {
     { view: 'chart', label: 'Chart view', icon: 'pi pi-chart-bar' },
   ];
 
+  /** Hint on the chart button while it is disabled. */
+  readonly chartDisabledHint = 'Choose a Group by option to see the chart';
+
   constructor(private host: ElementRef<HTMLElement>) {}
 
   /**
@@ -253,6 +258,45 @@ export class AssociationsTableBlockComponent implements OnChanges {
   /** The selected option's chart data, or undefined when it has none or it is empty. */
   get activeSummary(): GroupSummaryEntry[] | undefined {
     return this.selectedGroupBy?.summary?.length ? this.selectedGroupBy.summary : undefined;
+  }
+
+  /** Whether the Table/Chart toggle shows: when {@link chartable} and any option has chart data. */
+  get showViewToggle(): boolean {
+    return this.chartable && !!this.groupByOptions?.some((option) => option.summary?.length);
+  }
+
+  /**
+   * Whether a view cannot be chosen for the selected option.
+   *
+   * @param view The view to check.
+   * @returns True for the chart while there is no {@link activeSummary}.
+   */
+  isViewDisabled(view: 'table' | 'chart'): boolean {
+    return view === 'chart' && !this.activeSummary;
+  }
+
+  /**
+   * Color classes for one button of the Table/Chart toggle.
+   *
+   * @param view The view the button selects.
+   * @returns Classes for the button's selected, disabled or default state.
+   */
+  viewButtonClass(view: 'table' | 'chart'): string {
+    if (this.view === view) {
+      return 'bg-jslate-700 text-white';
+    }
+    return this.isViewDisabled(view) ? 'text-fg-muted opacity-50 cursor-not-allowed' : 'text-fg hover:bg-content-hover';
+  }
+
+  /**
+   * Shows the given view, unless it is disabled.
+   *
+   * @param view The view chosen in the toggle.
+   */
+  onViewSelect(view: 'table' | 'chart'): void {
+    if (!this.isViewDisabled(view)) {
+      this.view = view;
+    }
   }
 
   /**

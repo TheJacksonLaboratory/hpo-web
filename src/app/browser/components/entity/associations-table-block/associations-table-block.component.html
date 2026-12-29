@@ -29,6 +29,26 @@
     <div class="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       @if (groupByOptions?.length || (showSortOptions && sortOptions?.length)) {
         <div class="flex flex-col gap-2 sm:flex-row">
+          @if (showViewToggle) {
+            <div role="group" aria-label="View" class="inline-flex self-start sm:self-stretch overflow-hidden rounded border border-content-border">
+              @for (option of viewOptions; track option.view) {
+                <button
+                  type="button"
+                  class="flex items-center px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                  [class]="viewButtonClass(option.view)"
+                  [attr.aria-pressed]="view === option.view"
+                  [attr.aria-disabled]="isViewDisabled(option.view) || null"
+                  [attr.aria-label]="isViewDisabled(option.view) ? option.label + '. ' + chartDisabledHint : option.label"
+                  [pTooltip]="isViewDisabled(option.view) ? chartDisabledHint : undefined"
+                  tooltipEvent="both"
+                  tooltipPosition="top"
+                  (click)="onViewSelect(option.view)"
+                >
+                  <i [class]="option.icon"></i>
+                </button>
+              }
+            </div>
+          }
           @if (groupByOptions?.length) {
             <p-select
               [options]="groupByOptions"
@@ -59,22 +79,6 @@
         <span class="hidden sm:block"></span>
       }
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-        @if (chartable && activeSummary) {
-          <div role="group" aria-label="View" class="inline-flex self-start sm:self-stretch overflow-hidden rounded border border-content-border">
-            @for (option of viewOptions; track option.view) {
-              <button
-                type="button"
-                class="flex items-center px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                [class]="view === option.view ? 'bg-jslate-700 text-white' : 'text-fg hover:bg-content-hover'"
-                [attr.aria-pressed]="view === option.view"
-                [attr.aria-label]="option.label"
-                (click)="view = option.view"
-              >
-                <i [class]="option.icon"></i>
-              </button>
-            }
-          </div>
-        }
         @if (filterable) {
           <p-iconfield class="w-full sm:w-[240px]" [style.display]="view === 'chart' ? 'none' : null">
             <p-inputicon class="pi pi-search" />

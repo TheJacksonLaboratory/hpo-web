@@ -1,6 +1,7 @@
 import { Component, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { Tooltip } from 'primeng/tooltip';
 import { AssociationsTableBlockComponent, SortOption } from './associations-table-block.component';
 import { GroupByOption } from './group-by-option';
 
@@ -557,13 +558,36 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     });
   });
 
-  it('hides the toggle while the option has no summary and shows it when it has one', () => {
-    expect(toggleButtons()).toHaveLength(0);
-    choose('Inheritance');
+  it('disables the chart button while the option has no summary and enables it when it has one', () => {
+    const chartButton = () => toggleButtons()[1] as HTMLButtonElement;
     expect(toggleButtons()).toHaveLength(2);
+    expect(toggleButtons()[0].hasAttribute('aria-disabled')).toBe(false);
+    expect(chartButton().getAttribute('aria-disabled')).toBe('true');
+    expect(chartButton().getAttribute('aria-label')).toContain(block.chartDisabledHint);
+
+    chartButton().click();
+    fixture.detectChanges();
+    expect(block.view).toBe('table');
+
+    choose('Inheritance');
+    expect(chartButton().hasAttribute('aria-disabled')).toBe(false);
+    expect(chartButton().getAttribute('aria-label')).toBe('Chart view');
   });
 
-  it('treats an empty summary like no summary', () => {
+  it('shows the hint on the disabled chart button only', () => {
+    const tooltips = () => fixture.debugElement.queryAll(By.css('[role="group"] button')).map((d) => d.injector.get(Tooltip).content);
+    expect(tooltips()).toEqual([undefined, block.chartDisabledHint]);
+    choose('Inheritance');
+    expect(tooltips()).toEqual([undefined, undefined]);
+  });
+
+  it('places the toggle before the Group by dropdown', () => {
+    const toggle = el().querySelector('[role="group"]');
+    const groupBy = el().querySelector('p-select[placeholder="Group by"]');
+    expect(toggle.compareDocumentPosition(groupBy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('hides the toggle when no option has a non-empty summary', () => {
     block.groupByOptions[1].summary = [];
     choose('Inheritance');
     expect(toggleButtons()).toHaveLength(0);
