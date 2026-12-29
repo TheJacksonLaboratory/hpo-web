@@ -82,7 +82,7 @@
         @if (filterable) {
           <p-iconfield class="w-full sm:w-[240px]" [style.display]="view === 'chart' ? 'none' : null">
             <p-inputicon class="pi pi-search" />
-            <input pInputText type="text" class="w-full h-[2.375rem]" placeholder="Filter terms" (input)="onFilterInput($any($event.target).value)" />
+            <input pInputText type="text" class="w-full h-[2.375rem]" placeholder="Filter terms" [value]="filterText" [title]="selectedGroup ?? ''" (input)="onFilterInput($any($event.target).value)" />
           </p-iconfield>
         }
       </div>
@@ -106,7 +106,7 @@
         [paginator]="paginated && !activeGroupField"
         [rows]="10"
         [rowsPerPageOptions]="[10, 20, 50]"
-        [globalFilterFields]="globalFilterFields"
+        [globalFilterFields]="filterFields"
         [sortField]="sortField"
         [sortOrder]="sortOrder"
         [rowGroupMode]="activeGroupField ? 'subheader' : undefined"

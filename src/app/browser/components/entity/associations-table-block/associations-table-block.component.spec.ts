@@ -658,30 +658,79 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     toggleButtons().forEach((button) => expect(button.className).toContain('focus-visible:outline-primary'));
   });
 
-  it('switches to the table on a bar select and tolerates a filtered-out group', fakeAsync(() => {
-    choose('Inheritance');
-    block.view = 'chart';
-    block.onFilterInput('AD-1');
-    tick(300);
-    fixture.detectChanges();
+  describe('selecting a bar', () => {
+    const input = () => el().querySelector('p-iconfield input') as HTMLInputElement;
+    const type = (text: string) => {
+      input().value = text;
+      input().dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      tick(300);
+      fixture.detectChanges();
+    };
+    const select = (label: string) => {
+      block.view = 'chart';
+      fixture.detectChanges();
+      block.onBarSelect(label);
+      fixture.detectChanges();
+    };
 
-    expect(() => {
-      block.onBarSelect('AR');
-      tick();
-    }).not.toThrow();
-    expect(block.view).toBe('table');
-  }));
+    beforeEach(() => choose('Inheritance'));
 
-  it('scrolls the chosen group subheader into view', fakeAsync(() => {
-    choose('Inheritance');
-    const target = el().querySelector('[data-group="AD"]') as HTMLElement;
-    target.scrollIntoView = jest.fn();
+    it('shows only that group and puts its name in the filter box', () => {
+      select('AD');
+      expect(block.view).toBe('table');
+      expect(input().value).toBe('AD');
+      expect(subheaders()).toEqual(['AD (2)']);
+    });
 
-    block.onBarSelect('AD');
-    tick();
+    it('leaves out groups whose name merely contains the selected one', () => {
+      const rows = [...AD_ROWS, { id: 'X-1', name: 'Imprinted', mode: 'AD with imprinting' }];
+      const summary = [{ label: 'AD', count: 2 }, { label: 'AD with imprinting', count: 1 }];
+      fixture.componentInstance.options = [{ label: 'Inheritance', rows, groupField: 'mode', summary }];
+      fixture.detectChanges();
+      select('AD');
+      expect(subheaders()).toEqual(['AD (2)']);
+    });
 
-    expect(target.scrollIntoView).toHaveBeenCalled();
-  }));
+    it('replaces typed text', fakeAsync(() => {
+      type('AD-1');
+      select('AR');
+      expect(input().value).toBe('AR');
+      expect(subheaders()).toEqual(['AR (1)']);
+    }));
+
+    it('shows every group again once the filter box is emptied', fakeAsync(() => {
+      select('AD');
+      type('');
+      expect(subheaders()).toEqual(['AR (1)', 'AD (2)']);
+    }));
+
+    it('searches every group, including group names, once the text is edited', fakeAsync(() => {
+      select('AD');
+      type('ar');
+      expect(subheaders()).toEqual(['AR (1)']);
+    }));
+
+    it('clears the selection when the group by changes, but keeps typed text', fakeAsync(() => {
+      select('AD');
+      choose('None');
+      expect(input().value).toBe('');
+      expect(block.tableRows).toHaveLength(3);
+
+      type('AD-1');
+      choose('Inheritance');
+      expect(input().value).toBe('AD-1');
+      expect(subheaders()).toEqual(['AD (1)']);
+    }));
+
+    it('clears the selection when its group no longer exists', () => {
+      select('AD');
+      fixture.componentInstance.options = [{ label: 'None', rows: [...AD_ROWS, ...AR_ROWS] }];
+      fixture.detectChanges();
+      expect(input().value).toBe('');
+      expect(block.tableRows).toHaveLength(3);
+    });
+  });
 
   it('renders the note of the active option', () => {
     expect(el().textContent).toContain('Ungrouped note');

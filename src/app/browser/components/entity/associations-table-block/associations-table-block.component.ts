@@ -1,4 +1,4 @@
-import { Component, ContentChild, ElementRef, Input, OnChanges, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ContentChild, Input, OnChanges, TemplateRef, ViewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Table, TableModule } from 'primeng/table';
@@ -114,7 +114,10 @@ export class AssociationsTableBlockComponent implements OnChanges {
   /** Whether to paginate. Off shows every row at once. */
   @Input() paginated = true;
 
-  /** Row properties the filter box searches. Required for filtering to do anything. */
+  /**
+   * Row properties the filter box searches, along with the grouped property while a
+   * grouping is active. Required for filtering to do anything.
+   */
   @Input() globalFilterFields: string[] = [];
 
   /**
@@ -185,9 +188,19 @@ export class AssociationsTableBlockComponent implements OnChanges {
 
   /**
    * Copy of {@link activeRows} bound to the table, which sorts it in place. A fresh
-   * copy restores the order of the source rows.
+   * copy restores the order of the source rows. Holds one group's rows while
+   * {@link selectedGroup} is set.
    */
   tableRows: unknown[] = [];
+
+  /** Row properties the table's global filter searches. */
+  filterFields: string[] = [];
+
+  /** Current text of the filter box. */
+  filterText = '';
+
+  /** Group chosen in the chart, whose rows alone show in the table; undefined shows every group. */
+  selectedGroup?: string;
 
   /** Currently chosen sort option; {@link defaultSort} while the table is unsorted. */
   selectedSort: SortOption = this.defaultSort;
@@ -213,20 +226,21 @@ export class AssociationsTableBlockComponent implements OnChanges {
   /** Hint on the chart button while it is disabled. */
   readonly chartDisabledHint = 'Choose a Group by option to see the chart';
 
-  constructor(private host: ElementRef<HTMLElement>) {}
-
   /**
    * Keeps {@link selectedGroupBy} pointing at a current option: the option with
    * the same label when one exists, otherwise the first option. Rebuilds
-   * {@link sortChoices} and {@link tableRows}. Returns to the table view when the
-   * chart has no data to show.
+   * {@link sortChoices} and {@link tableRows}. Clears {@link selectedGroup} when that
+   * group no longer exists. Returns to the table view when the chart has no data to show.
    */
   ngOnChanges(): void {
     this.sortChoices = [this.defaultSort, ...(this.sortOptions ?? [])];
     this.selectedGroupBy = this.groupByOptions?.length
       ? (this.groupByOptions.find((option) => option.label === this.selectedGroupBy?.label) ?? this.groupByOptions[0])
       : undefined;
-    this.tableRows = [...this.activeRows];
+    if (!this.activeSummary?.some((entry) => entry.label === this.selectedGroup)) {
+      this.clearSelectedGroup();
+    }
+    this.refreshRows();
     if (!this.activeSummary) {
       this.view = 'table';
     }
@@ -301,11 +315,16 @@ export class AssociationsTableBlockComponent implements OnChanges {
 
   /**
    * Applies the filter box's text as a "contains" match across
-   * {@link globalFilterFields}.
+   * {@link filterFields}. Clears {@link selectedGroup}, so the text searches every group.
    *
    * @param value Current contents of the filter input.
    */
   onFilterInput(value: string): void {
+    this.filterText = value;
+    if (this.selectedGroup !== undefined) {
+      this.selectedGroup = undefined;
+      this.refreshRows();
+    }
     this.table?.filterGlobal(value, 'contains');
   }
 
@@ -317,19 +336,20 @@ export class AssociationsTableBlockComponent implements OnChanges {
   onSortChange(): void {
     this.sortField = this.selectedSort?.field || undefined;
     this.sortOrder = this.selectedSort?.order ?? 1;
-    this.tableRows = [...this.activeRows];
+    this.refreshRows();
   }
 
   /**
-   * Clears the sort and reloads {@link tableRows} after the group-by option
-   * changes. Keeps the current view, and returns to the table view only when the
+   * Clears the sort and {@link selectedGroup}, and reloads {@link tableRows}, after the
+   * group-by option changes. Keeps the current view, and returns to the table view only when the
    * new option has no chart data.
    */
   onGroupByChange(): void {
+    this.clearSelectedGroup();
     this.selectedSort = this.defaultSort;
     this.sortField = undefined;
     this.sortOrder = 1;
-    this.tableRows = [...this.activeRows];
+    this.refreshRows();
     if (!this.activeSummary) {
       this.view = 'table';
     }
@@ -348,17 +368,40 @@ export class AssociationsTableBlockComponent implements OnChanges {
   }
 
   /**
-   * Switches to the table view and scrolls the subheader of the given group
-   * into view. Does nothing further when that group is not rendered.
+   * Switches to the table view, puts the given group's name in the filter box and
+   * shows only that group's rows. Replaces any text typed in the box.
    *
    * @param label Value of the grouped property, as emitted by the chart.
    */
   onBarSelect(label: string): void {
     this.view = 'table';
-    setTimeout(() => {
-      const subheaders = Array.from(this.host.nativeElement.querySelectorAll('[data-group]'));
-      subheaders.find((el) => el.getAttribute('data-group') === label)?.scrollIntoView({ behavior: 'smooth' });
-    });
+    this.filterText = label;
+    this.selectedGroup = label;
+    if (this.table) {
+      delete this.table.filters['global'];
+      this.table.filteredValue = null;
+    }
+    this.refreshRows();
+  }
+
+  /**
+   * Reloads {@link tableRows} from {@link activeRows}, narrowed to
+   * {@link selectedGroup} when one is set, and updates {@link filterFields}.
+   */
+  private refreshRows(): void {
+    const field = this.activeGroupField;
+    this.filterFields = field ? [...new Set([...this.globalFilterFields, field])] : this.globalFilterFields;
+    this.tableRows = this.activeRows.filter(
+      (row) => this.selectedGroup === undefined || (row as Record<string, unknown>)[field] === this.selectedGroup,
+    );
+  }
+
+  /** Clears {@link selectedGroup} and its name from the filter box. Typed text stays. */
+  private clearSelectedGroup(): void {
+    if (this.selectedGroup !== undefined) {
+      this.selectedGroup = undefined;
+      this.filterText = '';
+    }
   }
 
   /** Whether the table hands sorting back to {@link sortRows}. */
