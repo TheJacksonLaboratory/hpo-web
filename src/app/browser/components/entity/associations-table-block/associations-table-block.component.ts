@@ -297,7 +297,7 @@ export class AssociationsTableBlockComponent implements OnChanges {
    */
   viewButtonClass(view: 'table' | 'chart'): string {
     if (this.view === view) {
-      return 'bg-jslate-700 text-white';
+      return 'bg-primary text-primary-contrast focus-visible:!outline-primary-contrast';
     }
     return this.isViewDisabled(view) ? 'text-fg-muted opacity-50 cursor-not-allowed' : 'text-fg hover:bg-content-hover';
   }
