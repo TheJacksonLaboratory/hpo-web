@@ -14,6 +14,9 @@
       <a class="p-menubar-item-link flex items-center gap-2" [attr.href]="item.url ?? null" [attr.target]="item.target"
          [attr.rel]="item.target === '_blank' ? 'noopener' : null">
         <span>{{ item.label }}</span>
+        @if (item.badge) {
+          <span class="app-navbar__badge relative -top-2 -ml-1 rounded-full bg-info-bg px-2 py-0.5 text-sm leading-none font-bold text-info-fg">{{ item.badge }}</span>
+        }
         @if (item.icon) {
           <i [class]="item.icon + ' app-navbar__item-icon'" [class.order-first]="!item.iconEnd" aria-hidden="true"></i>
         }

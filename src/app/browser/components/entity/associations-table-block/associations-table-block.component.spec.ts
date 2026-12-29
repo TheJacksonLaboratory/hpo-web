@@ -1,7 +1,8 @@
 import { Component, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AssociationsTableBlockComponent, SortOption } from './associations-table-block.component';
+import { Tooltip } from 'primeng/tooltip';
+import { AssociationsTableBlockComponent, PAGINATION_THRESHOLD, SortOption } from './associations-table-block.component';
 import { GroupByOption } from './group-by-option';
 
 jest.mock('../associations-bar-chart/associations-bar-chart.component', () => {
@@ -154,6 +155,18 @@ describe('AssociationsTableBlockComponent', () => {
 
       expect(fixture.nativeElement.querySelector('p-paginator')).toBeNull();
       expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(25);
+    });
+
+    it.each([
+      { length: PAGINATION_THRESHOLD, paginates: false, shown: PAGINATION_THRESHOLD },
+      { length: PAGINATION_THRESHOLD + 1, paginates: true, shown: 50 },
+    ])('shows $shown of $length rows when pagination is off', ({ length, paginates, shown }) => {
+      fixture.componentInstance.value = Array.from({ length }, (_, i) => ({ id: `OMIM:${i}`, name: `Disease ${i}` }));
+      fixture.componentInstance.paginated = false;
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('p-paginator') !== null).toBe(paginates);
+      expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(shown);
     });
   });
 });
@@ -373,7 +386,72 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     expect(el().querySelector('h2')?.textContent).toContain('Disease Associations (5)');
   });
 
-  it('disables the paginator while a grouping is active', () => {
+  describe('with more rows than the pagination threshold', () => {
+    const bodyRows = () => el().querySelectorAll('tbody tr:not([data-group])');
+    const nextPage = () => {
+      el().querySelector<HTMLButtonElement>('.p-paginator-next').click();
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      const rows = Array.from({ length: 130 }, (_, i) => ({ id: `ID-${i}`, name: `Row ${i}`, mode: i < 10 ? 'AR' : 'AD' }));
+      const summary = [{ label: 'AD', count: 120 }, { label: 'AR', count: 10 }];
+      fixture.componentInstance.options = [
+        { label: 'None', rows },
+        { label: 'Inheritance', rows, groupField: 'mode', groupOrder: ['AR', 'AD'], summary },
+      ];
+      fixture.detectChanges();
+    });
+
+    it('paginates the grouped table, repeating the group header with its full count on each page', () => {
+      choose('Inheritance');
+      expect(bodyRows()).toHaveLength(50);
+      expect(subheaders()).toEqual(['AR (10)', 'AD (120)']);
+
+      nextPage();
+      expect(bodyRows()).toHaveLength(50);
+      expect(subheaders()).toEqual(['AD (120)']);
+    });
+
+    it('returns to the first page and the default page size when the grouping changes', () => {
+      choose('Inheritance');
+      nextPage();
+
+      choose('None');
+      expect(bodyRows()).toHaveLength(10);
+      expect(bodyRows()[0].textContent).toContain('ID-0');
+    });
+
+    it('shows every row of a small group chosen in the chart, from any page', () => {
+      choose('Inheritance');
+      nextPage();
+
+      block.onBarSelect('AR');
+      fixture.detectChanges();
+      expect(el().querySelector('p-paginator')).toBeNull();
+      expect(bodyRows()).toHaveLength(10);
+    });
+
+    it('paginates a large group chosen in the chart', () => {
+      choose('Inheritance');
+      block.onBarSelect('AD');
+      fixture.detectChanges();
+      expect(el().querySelector('p-paginator')).not.toBeNull();
+      expect(bodyRows()).toHaveLength(50);
+    });
+
+    it('keeps the paginator while typed text narrows the rows', fakeAsync(() => {
+      choose('Inheritance');
+      nextPage();
+      block.onFilterInput('ID-129');
+      tick(300);
+      fixture.detectChanges();
+      expect(bodyRows()).toHaveLength(1);
+      expect(el().querySelector('p-paginator')).not.toBeNull();
+    }));
+  });
+
+  it('shows no paginator for a small grouped table', () => {
     expect(el().querySelector('p-paginator')).not.toBeNull();
     choose('Inheritance');
     expect(el().querySelector('p-paginator')).toBeNull();
@@ -557,13 +635,36 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     });
   });
 
-  it('hides the toggle while the option has no summary and shows it when it has one', () => {
-    expect(toggleButtons()).toHaveLength(0);
-    choose('Inheritance');
+  it('disables the chart button while the option has no summary and enables it when it has one', () => {
+    const chartButton = () => toggleButtons()[1] as HTMLButtonElement;
     expect(toggleButtons()).toHaveLength(2);
+    expect(toggleButtons()[0].hasAttribute('aria-disabled')).toBe(false);
+    expect(chartButton().getAttribute('aria-disabled')).toBe('true');
+    expect(chartButton().getAttribute('aria-label')).toContain(block.chartDisabledHint);
+
+    chartButton().click();
+    fixture.detectChanges();
+    expect(block.view).toBe('table');
+
+    choose('Inheritance');
+    expect(chartButton().hasAttribute('aria-disabled')).toBe(false);
+    expect(chartButton().getAttribute('aria-label')).toBe('Chart view');
   });
 
-  it('treats an empty summary like no summary', () => {
+  it('shows the hint on the disabled chart button only', () => {
+    const tooltips = () => fixture.debugElement.queryAll(By.css('[role="group"] button')).map((d) => d.injector.get(Tooltip).content);
+    expect(tooltips()).toEqual([undefined, block.chartDisabledHint]);
+    choose('Inheritance');
+    expect(tooltips()).toEqual([undefined, undefined]);
+  });
+
+  it('places the toggle before the Group by dropdown', () => {
+    const toggle = el().querySelector('[role="group"]');
+    const groupBy = el().querySelector('p-select[placeholder="Group by"]');
+    expect(toggle.compareDocumentPosition(groupBy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('hides the toggle when no option has a non-empty summary', () => {
     block.groupByOptions[1].summary = [];
     choose('Inheritance');
     expect(toggleButtons()).toHaveLength(0);
@@ -634,30 +735,79 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     toggleButtons().forEach((button) => expect(button.className).toContain('focus-visible:outline-primary'));
   });
 
-  it('switches to the table on a bar select and tolerates a filtered-out group', fakeAsync(() => {
-    choose('Inheritance');
-    block.view = 'chart';
-    block.onFilterInput('AD-1');
-    tick(300);
-    fixture.detectChanges();
+  describe('selecting a bar', () => {
+    const input = () => el().querySelector('p-iconfield input') as HTMLInputElement;
+    const type = (text: string) => {
+      input().value = text;
+      input().dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      tick(300);
+      fixture.detectChanges();
+    };
+    const select = (label: string) => {
+      block.view = 'chart';
+      fixture.detectChanges();
+      block.onBarSelect(label);
+      fixture.detectChanges();
+    };
 
-    expect(() => {
-      block.onBarSelect('AR');
-      tick();
-    }).not.toThrow();
-    expect(block.view).toBe('table');
-  }));
+    beforeEach(() => choose('Inheritance'));
 
-  it('scrolls the chosen group subheader into view', fakeAsync(() => {
-    choose('Inheritance');
-    const target = el().querySelector('[data-group="AD"]') as HTMLElement;
-    target.scrollIntoView = jest.fn();
+    it('shows only that group and puts its name in the filter box', () => {
+      select('AD');
+      expect(block.view).toBe('table');
+      expect(input().value).toBe('AD');
+      expect(subheaders()).toEqual(['AD (2)']);
+    });
 
-    block.onBarSelect('AD');
-    tick();
+    it('leaves out groups whose name merely contains the selected one', () => {
+      const rows = [...AD_ROWS, { id: 'X-1', name: 'Imprinted', mode: 'AD with imprinting' }];
+      const summary = [{ label: 'AD', count: 2 }, { label: 'AD with imprinting', count: 1 }];
+      fixture.componentInstance.options = [{ label: 'Inheritance', rows, groupField: 'mode', summary }];
+      fixture.detectChanges();
+      select('AD');
+      expect(subheaders()).toEqual(['AD (2)']);
+    });
 
-    expect(target.scrollIntoView).toHaveBeenCalled();
-  }));
+    it('replaces typed text', fakeAsync(() => {
+      type('AD-1');
+      select('AR');
+      expect(input().value).toBe('AR');
+      expect(subheaders()).toEqual(['AR (1)']);
+    }));
+
+    it('shows every group again once the filter box is emptied', fakeAsync(() => {
+      select('AD');
+      type('');
+      expect(subheaders()).toEqual(['AR (1)', 'AD (2)']);
+    }));
+
+    it('searches every group, including group names, once the text is edited', fakeAsync(() => {
+      select('AD');
+      type('ar');
+      expect(subheaders()).toEqual(['AR (1)']);
+    }));
+
+    it('clears the selection when the group by changes, but keeps typed text', fakeAsync(() => {
+      select('AD');
+      choose('None');
+      expect(input().value).toBe('');
+      expect(block.tableRows).toHaveLength(3);
+
+      type('AD-1');
+      choose('Inheritance');
+      expect(input().value).toBe('AD-1');
+      expect(subheaders()).toEqual(['AD (1)']);
+    }));
+
+    it('clears the selection when its group no longer exists', () => {
+      select('AD');
+      fixture.componentInstance.options = [{ label: 'None', rows: [...AD_ROWS, ...AR_ROWS] }];
+      fixture.detectChanges();
+      expect(input().value).toBe('');
+      expect(block.tableRows).toHaveLength(3);
+    });
+  });
 
   it('renders the note of the active option', () => {
     expect(el().textContent).toContain('Ungrouped note');

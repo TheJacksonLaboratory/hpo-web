@@ -260,7 +260,7 @@ if (environment.production) {
   });
 bootstrapApplication(AppComponent, {
   providers: [
-    provideRouter(appRoutes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideRouter(appRoutes, withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })),
     provideHttpClient(withInterceptorsFromDi()),
     provideAnimations(),
     providePrimeNG({

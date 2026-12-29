@@ -28,7 +28,27 @@
   } @else {
     <div class="flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       @if (groupByOptions?.length || (showSortOptions && sortOptions?.length)) {
-        <div class="flex flex-col gap-2 sm:flex-row">
+        <div class="flex flex-col gap-2 sm:flex-row sm:min-w-0 sm:grow-[2] sm:basis-[438px]">
+          @if (showViewToggle) {
+            <div role="group" aria-label="View" class="inline-flex self-start sm:self-stretch overflow-hidden rounded border border-content-border">
+              @for (option of viewOptions; track option.view) {
+                <button
+                  type="button"
+                  class="flex items-center px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                  [class]="viewButtonClass(option.view)"
+                  [attr.aria-pressed]="view === option.view"
+                  [attr.aria-disabled]="isViewDisabled(option.view) || null"
+                  [attr.aria-label]="isViewDisabled(option.view) ? option.label + '. ' + chartDisabledHint : option.label"
+                  [pTooltip]="isViewDisabled(option.view) ? chartDisabledHint : undefined"
+                  tooltipEvent="both"
+                  tooltipPosition="top"
+                  (click)="onViewSelect(option.view)"
+                >
+                  <i [class]="option.icon"></i>
+                </button>
+              }
+            </div>
+          }
           @if (groupByOptions?.length) {
             <p-select
               [options]="groupByOptions"
@@ -37,7 +57,7 @@
               (onChange)="onGroupByChange()"
               placeholder="Group by"
               ariaLabel="Group by"
-              styleClass="w-full sm:w-[240px]"
+              styleClass="w-full sm:w-auto sm:min-w-0 sm:max-w-[240px] sm:flex-1"
             >
               <ng-template #selectedItem let-option>Group by: {{ option.label }}</ng-template>
             </p-select>
@@ -49,7 +69,7 @@
               [(ngModel)]="selectedSort"
               (onChange)="onSortChange()"
               placeholder="Sort by"
-              styleClass="w-full sm:w-[240px]"
+              styleClass="w-full sm:w-auto sm:min-w-0 sm:max-w-[240px] sm:flex-1"
             >
               <ng-template #selectedItem let-option>Sort by: {{ option.label }}</ng-template>
             </p-select>
@@ -58,27 +78,11 @@
       } @else {
         <span class="hidden sm:block"></span>
       }
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-        @if (chartable && activeSummary) {
-          <div role="group" aria-label="View" class="inline-flex self-start sm:self-stretch overflow-hidden rounded border border-content-border">
-            @for (option of viewOptions; track option.view) {
-              <button
-                type="button"
-                class="flex items-center px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-                [class]="view === option.view ? 'bg-jslate-700 text-white' : 'text-fg hover:bg-content-hover'"
-                [attr.aria-pressed]="view === option.view"
-                [attr.aria-label]="option.label"
-                (click)="view = option.view"
-              >
-                <i [class]="option.icon"></i>
-              </button>
-            }
-          </div>
-        }
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:grow sm:basis-[170px] sm:max-w-[240px]">
         @if (filterable) {
-          <p-iconfield class="w-full sm:w-[240px]" [style.display]="view === 'chart' ? 'none' : null">
+          <p-iconfield class="w-full" [style.display]="view === 'chart' ? 'none' : null">
             <p-inputicon class="pi pi-search" />
-            <input pInputText type="text" class="w-full h-[2.375rem]" placeholder="Filter terms" (input)="onFilterInput($any($event.target).value)" />
+            <input pInputText type="text" class="w-full h-[2.375rem]" placeholder="Filter terms" [value]="filterText" [title]="selectedGroup ?? ''" (input)="onFilterInput($any($event.target).value)" />
           </p-iconfield>
         }
       </div>
@@ -99,10 +103,11 @@
         [scrollable]="true"
         scrollDirection="horizontal"
         [tableStyle]="{ 'min-width': '28.75rem' }"
-        [paginator]="paginated && !activeGroupField"
-        [rows]="10"
-        [rowsPerPageOptions]="[10, 20, 50]"
-        [globalFilterFields]="globalFilterFields"
+        [paginator]="showPaginator"
+        [(first)]="first"
+        [(rows)]="pageSize"
+        [rowsPerPageOptions]="pageSizes"
+        [globalFilterFields]="filterFields"
         [sortField]="sortField"
         [sortOrder]="sortOrder"
         [rowGroupMode]="activeGroupField ? 'subheader' : undefined"
