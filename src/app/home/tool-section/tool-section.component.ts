@@ -26,6 +26,14 @@ interface ToolCard {
 export class ToolSectionComponent {
   readonly tools: ToolCard[] = [
     {
+      title: 'Clinical Text Annotator',
+      subtitle: 'Concept Recognition from Free Clinical Text',
+      description:
+        'Turn unstructured clinical notes into structured phenotype data. It scans free text such as clinic letters, case reports, or referral notes, recognizes phenotypic descriptions, and maps them to the corresponding Human Phenotype Ontology (HPO) terms, giving you a ready-made term list for downstream analysis, cohort building, or diagnostic tools.',
+      image: 'assets/highlight-images/clinical-text-annotator.png',
+      status: 'coming-soon',
+    },
+    {
       title: 'Bayesian Ontology Querying Algorithm',
       subtitle: 'Advanced Phenotype-Driven Disease Ranking',
       description:
@@ -49,13 +57,5 @@ export class ToolSectionComponent {
       image: 'assets/highlight-images/genomiser.png',
       status: 'coming-soon',
     },
-    {
-      title: 'Clinical Text Annotator',
-      subtitle: 'Concept Recognition from Free Clinical Text',
-      description:
-        'Turn unstructured clinical notes into structured phenotype data. It scans free text such as clinic letters, case reports, or referral notes, recognizes phenotypic descriptions, and maps them to the corresponding Human Phenotype Ontology (HPO) terms, giving you a ready-made term list for downstream analysis, cohort building, or diagnostic tools.',
-      image: 'assets/highlight-images/clinical-text-annotator.png',
-      status: 'coming-soon',
-    }
   ];
 }
