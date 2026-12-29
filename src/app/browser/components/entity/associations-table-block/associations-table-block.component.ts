@@ -14,6 +14,15 @@ import { EmptyStateComponent } from '../empty-state/empty-state.component';
 import { GroupSummaryEntry } from '../../../pages/entity/association-grouping';
 import { GroupByOption } from './group-by-option';
 
+/** Row count above which every associations table paginates. */
+export const PAGINATION_THRESHOLD = 100;
+
+/** Page sizes for ungrouped tables that paginate at any length. The first is the default. */
+const PAGE_SIZES = [10, 20, 50];
+
+/** Page sizes for tables that paginate only above {@link PAGINATION_THRESHOLD}. The first is the default. */
+const LARGE_PAGE_SIZES = [50, 100, 200];
+
 /** One entry in an associations table's "Sort by" dropdown. */
 export interface SortOption {
   /** Text shown in the dropdown, e.g. `Disease Name (A-Z)`. */
@@ -111,7 +120,10 @@ export class AssociationsTableBlockComponent implements OnChanges {
   /** Whether to offer the free-text filter box. */
   @Input() filterable = true;
 
-  /** Whether to paginate. Off shows every row at once. */
+  /**
+   * Whether to paginate at any length while ungrouped. Off shows every row at once,
+   * up to {@link PAGINATION_THRESHOLD} rows.
+   */
   @Input() paginated = true;
 
   /**
@@ -193,6 +205,15 @@ export class AssociationsTableBlockComponent implements OnChanges {
    */
   tableRows: unknown[] = [];
 
+  /** Index of the first row on the current page. */
+  first = 0;
+
+  /** Page sizes offered by the paginator. */
+  pageSizes: number[] = PAGE_SIZES;
+
+  /** Rows per page, one of {@link pageSizes}. */
+  pageSize = PAGE_SIZES[0];
+
   /** Row properties the table's global filter searches. */
   filterFields: string[] = [];
 
@@ -262,6 +283,19 @@ export class AssociationsTableBlockComponent implements OnChanges {
   /** Row property the table groups on, from the selected option, else {@link groupRowsBy}. */
   get activeGroupField(): string | undefined {
     return this.selectedGroupBy ? this.selectedGroupBy.groupField : this.groupRowsBy;
+  }
+
+  /** Whether the table paginates at any length: when {@link paginated} and ungrouped. */
+  private get alwaysPaginates(): boolean {
+    return this.paginated && !this.activeGroupField;
+  }
+
+  /**
+   * Whether the paginator shows. Above {@link PAGINATION_THRESHOLD} rows it always does.
+   * Counts {@link tableRows}, so text typed in the filter box does not change it.
+   */
+  get showPaginator(): boolean {
+    return this.alwaysPaginates || this.tableRows.length > PAGINATION_THRESHOLD;
   }
 
   /** Explicit group order, from the selected option, else {@link groupOrder}. */
@@ -386,7 +420,8 @@ export class AssociationsTableBlockComponent implements OnChanges {
 
   /**
    * Reloads {@link tableRows} from {@link activeRows}, narrowed to
-   * {@link selectedGroup} when one is set, and updates {@link filterFields}.
+   * {@link selectedGroup} when one is set, and updates {@link filterFields}. Returns to
+   * the first page, and to the default page size when {@link pageSizes} changes.
    */
   private refreshRows(): void {
     const field = this.activeGroupField;
@@ -394,6 +429,12 @@ export class AssociationsTableBlockComponent implements OnChanges {
     this.tableRows = this.activeRows.filter(
       (row) => this.selectedGroup === undefined || (row as Record<string, unknown>)[field] === this.selectedGroup,
     );
+    this.first = 0;
+    const pageSizes = this.alwaysPaginates ? PAGE_SIZES : LARGE_PAGE_SIZES;
+    if (this.pageSizes !== pageSizes) {
+      this.pageSizes = pageSizes;
+      this.pageSize = pageSizes[0];
+    }
   }
 
   /** Clears {@link selectedGroup} and its name from the filter box. Typed text stays. */

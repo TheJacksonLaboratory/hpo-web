@@ -2,7 +2,7 @@ import { Component, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Tooltip } from 'primeng/tooltip';
-import { AssociationsTableBlockComponent, SortOption } from './associations-table-block.component';
+import { AssociationsTableBlockComponent, PAGINATION_THRESHOLD, SortOption } from './associations-table-block.component';
 import { GroupByOption } from './group-by-option';
 
 jest.mock('../associations-bar-chart/associations-bar-chart.component', () => {
@@ -155,6 +155,18 @@ describe('AssociationsTableBlockComponent', () => {
 
       expect(fixture.nativeElement.querySelector('p-paginator')).toBeNull();
       expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(25);
+    });
+
+    it.each([
+      { length: PAGINATION_THRESHOLD, paginates: false, shown: PAGINATION_THRESHOLD },
+      { length: PAGINATION_THRESHOLD + 1, paginates: true, shown: 50 },
+    ])('shows $shown of $length rows when pagination is off', ({ length, paginates, shown }) => {
+      fixture.componentInstance.value = Array.from({ length }, (_, i) => ({ id: `OMIM:${i}`, name: `Disease ${i}` }));
+      fixture.componentInstance.paginated = false;
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('p-paginator') !== null).toBe(paginates);
+      expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(shown);
     });
   });
 });
@@ -374,7 +386,72 @@ describe('AssociationsTableBlockComponent group-by options', () => {
     expect(el().querySelector('h2')?.textContent).toContain('Disease Associations (5)');
   });
 
-  it('disables the paginator while a grouping is active', () => {
+  describe('with more rows than the pagination threshold', () => {
+    const bodyRows = () => el().querySelectorAll('tbody tr:not([data-group])');
+    const nextPage = () => {
+      el().querySelector<HTMLButtonElement>('.p-paginator-next').click();
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      const rows = Array.from({ length: 130 }, (_, i) => ({ id: `ID-${i}`, name: `Row ${i}`, mode: i < 10 ? 'AR' : 'AD' }));
+      const summary = [{ label: 'AD', count: 120 }, { label: 'AR', count: 10 }];
+      fixture.componentInstance.options = [
+        { label: 'None', rows },
+        { label: 'Inheritance', rows, groupField: 'mode', groupOrder: ['AR', 'AD'], summary },
+      ];
+      fixture.detectChanges();
+    });
+
+    it('paginates the grouped table, repeating the group header with its full count on each page', () => {
+      choose('Inheritance');
+      expect(bodyRows()).toHaveLength(50);
+      expect(subheaders()).toEqual(['AR (10)', 'AD (120)']);
+
+      nextPage();
+      expect(bodyRows()).toHaveLength(50);
+      expect(subheaders()).toEqual(['AD (120)']);
+    });
+
+    it('returns to the first page and the default page size when the grouping changes', () => {
+      choose('Inheritance');
+      nextPage();
+
+      choose('None');
+      expect(bodyRows()).toHaveLength(10);
+      expect(bodyRows()[0].textContent).toContain('ID-0');
+    });
+
+    it('shows every row of a small group chosen in the chart, from any page', () => {
+      choose('Inheritance');
+      nextPage();
+
+      block.onBarSelect('AR');
+      fixture.detectChanges();
+      expect(el().querySelector('p-paginator')).toBeNull();
+      expect(bodyRows()).toHaveLength(10);
+    });
+
+    it('paginates a large group chosen in the chart', () => {
+      choose('Inheritance');
+      block.onBarSelect('AD');
+      fixture.detectChanges();
+      expect(el().querySelector('p-paginator')).not.toBeNull();
+      expect(bodyRows()).toHaveLength(50);
+    });
+
+    it('keeps the paginator while typed text narrows the rows', fakeAsync(() => {
+      choose('Inheritance');
+      nextPage();
+      block.onFilterInput('ID-129');
+      tick(300);
+      fixture.detectChanges();
+      expect(bodyRows()).toHaveLength(1);
+      expect(el().querySelector('p-paginator')).not.toBeNull();
+    }));
+  });
+
+  it('shows no paginator for a small grouped table', () => {
     expect(el().querySelector('p-paginator')).not.toBeNull();
     choose('Inheritance');
     expect(el().querySelector('p-paginator')).toBeNull();
